@@ -1,8 +1,9 @@
 // src/app/waitlists/page.tsx
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { supabase } from '../../lib/supabase';
+import { formatLocalYYYYMMDD } from '../../lib/date';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { canEditPage, canDeletePage } from '../../lib/permissions';
@@ -28,7 +29,7 @@ interface Waitlist {
     queue_number?: number;
 }
 
-export default function BookingsPage() {
+function WaitlistsPageContent() {
     const { profile } = useAuth();
     const isEditable = canEditPage(profile, 'waitlists');
     const canDelete = canDeletePage(profile, 'waitlists');
@@ -98,15 +99,14 @@ export default function BookingsPage() {
                         .single();
                     
                     if (contractData?.contract_end_date) {
-                        const endDate = new Date(contractData.contract_end_date);
-                        const startDate = new Date(endDate);
+                        const [ey, em, ed] = contractData.contract_end_date.split('-').map(Number);
+                        const startDate = new Date(ey, em - 1, ed);
                         startDate.setDate(startDate.getDate() + 1);
-                        const startDateStr = startDate.toISOString().split('T')[0];
+                        const startDateStr = formatLocalYYYYMMDD(startDate);
                         
-                        const calcEndDate = new Date(startDate);
-                        calcEndDate.setFullYear(startDate.getFullYear() + 1);
+                        const calcEndDate = new Date(startDate.getFullYear() + 1, startDate.getMonth(), startDate.getDate());
                         calcEndDate.setDate(calcEndDate.getDate() - 1);
-                        const endDateStr = calcEndDate.toISOString().split('T')[0];
+                        const endDateStr = formatLocalYYYYMMDD(calcEndDate);
                         
                         newData.start_date = startDateStr;
                         newData.end_date = endDateStr;
@@ -815,5 +815,13 @@ export default function BookingsPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function WaitlistsPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</div>}>
+            <WaitlistsPageContent />
+        </Suspense>
     );
 }

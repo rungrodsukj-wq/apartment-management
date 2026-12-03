@@ -91,7 +91,9 @@ export default function RenewalCheckPage() {
 
         if (cData && iData) {
             const existingContractIds = new Set(iData.map((item: any) => item.contract_id));
-            const missingContracts = cData.filter((contract: any) => contract.id && !existingContractIds.has(contract.id));
+            const missingContracts = cData.filter(
+                (contract: any) => contract.id && contract.status !== 'cancelled' && !existingContractIds.has(contract.id)
+            );
                 if (missingContracts.length > 0) {
                 const today = new Date();
                 const surveyMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;

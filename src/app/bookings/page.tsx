@@ -1,7 +1,7 @@
 // src/app/bookings/page.tsx
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +39,7 @@ const isValidDateRange = (start: string, end: string) => {
     return !!start && !!end && parseDateFromYYYYMMDD(start).getTime() <= parseDateFromYYYYMMDD(end).getTime();
 };
 
-export default function BookingsPage() {
+function BookingsPageContent() {
     const { profile } = useAuth();
     const isEditable = canEditPage(profile, 'bookings');
 
@@ -2475,5 +2475,13 @@ export default function BookingsPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function BookingsPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</div>}>
+            <BookingsPageContent />
+        </Suspense>
     );
 }

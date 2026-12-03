@@ -1,4 +1,6 @@
 // Shared availability helpers
+import { formatLocalYYYYMMDD } from './date';
+
 export const isOverlap = (start1: string, end1: string, start2: string, end2: string) => {
     if (!start1 || !end1 || !start2 || !end2) return false;
     // Treat date ranges as exclusive on transition boundaries (touching dates do not overlap).
@@ -180,14 +182,17 @@ export const getRoomFreeWindow = (contracts: any[], roomId: string, searchStart:
     let freeEnd = '2099-12-31';
 
     for (const occ of occupied) {
-        if (new Date(occ.end) < new Date(searchStart)) {
+        if (isOverlap(searchStart, searchEnd, occ.start, occ.end)) {
+            return { start: '', end: '' };
+        }
+        if (new Date(occ.end) <= new Date(searchStart)) {
             const d = new Date(occ.end);
             d.setDate(d.getDate() + 1);
-            freeStart = d.toISOString().split('T')[0];
-        } else if (new Date(occ.start) > new Date(searchEnd)) {
+            freeStart = formatLocalYYYYMMDD(d);
+        } else if (new Date(occ.start) >= new Date(searchEnd)) {
             const d = new Date(occ.start);
             d.setDate(d.getDate() - 1);
-            freeEnd = d.toISOString().split('T')[0];
+            freeEnd = formatLocalYYYYMMDD(d);
             break;
         }
     }
@@ -199,6 +204,7 @@ export const getRoomOccupancyIntervals = (contracts: any[], roomId: string) => {
     const intervals: { start: Date; end: Date }[] = [];
 
     contracts.forEach((c: any) => {
+        if (c.status === 'cancelled') return;
         if (c.main_room_id === roomId) {
             const s = c.main_start_date || c.actual_check_in_date || c.contract_start_date;
             // Prefer the explicit main_end_date for when tenant moved rooms mid-contract.

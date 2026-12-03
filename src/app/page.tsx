@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
+import { formatLocalYYYYMMDD } from '../lib/date';
 
 interface Room {
   id: string;
@@ -81,8 +82,8 @@ export default function DashboardPage() {
   // Default custom range: start = today, end = today + 1 year
   defaultEnd.setFullYear(defaultEnd.getFullYear() + 1);
 
-  const [searchStartDate, setSearchStartDate] = useState(defaultStart.toISOString().split('T')[0]);
-  const [searchEndDate, setSearchEndDate] = useState(defaultEnd.toISOString().split('T')[0]);
+  const [searchStartDate, setSearchStartDate] = useState(formatLocalYYYYMMDD(defaultStart));
+  const [searchEndDate, setSearchEndDate] = useState(formatLocalYYYYMMDD(defaultEnd));
 
   // States สำหรับโหมดตัวเลือกวันที่ (รายปี, รายเดือน, กำหนดเอง)
   const [filterMode, setFilterMode] = useState<'custom' | 'yearly' | 'monthly'>('yearly');

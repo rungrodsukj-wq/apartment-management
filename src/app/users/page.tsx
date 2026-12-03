@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth, UserProfile, UserRole, UserStatus } from '../../context/AuthContext';
-import { canManageUsers, buildPagePermission, hasPermissionInList as hasPagePermission } from '../../lib/permissions';
+import { canManageUsers } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
 import { logAudit, describeChanges } from '../../lib/audit';
 
@@ -28,6 +28,26 @@ const pageList = [
   { key: 'bookings', name: 'การจองระบุห้อง' },
   { key: 'renewal_check', name: 'สอบถามต่อสัญญา' },
 ];
+
+const buildPagePermission = (pageKey: string, mode: 'view' | 'edit' | 'delete') => `${pageKey}:${mode}`;
+
+const hasPagePermission = (perms: string[] = [], pageKey: string, mode: 'view' | 'edit' | 'delete') => {
+  if (mode === 'view') {
+    return (
+      perms.includes(pageKey) ||
+      perms.includes(buildPagePermission(pageKey, 'view')) ||
+      perms.includes(buildPagePermission(pageKey, 'edit'))
+    );
+  }
+  if (mode === 'edit') {
+    return perms.includes(buildPagePermission(pageKey, 'edit'));
+  }
+  // delete
+  if (mode === 'delete') {
+    return perms.includes(buildPagePermission(pageKey, 'delete'));
+  }
+  return false;
+};
 
 export default function UsersManagementPage() {
   const { profile } = useAuth();
@@ -139,7 +159,7 @@ export default function UsersManagementPage() {
 
     if (mode === 'view') {
       if (hasView) {
-        newPerms = newPerms.filter((p) => p !== pageKey && p !== viewKey && p !== editKey && p !== deleteKey);
+        newPerms = newPerms.filter((p) => p !== pageKey && p !== viewKey && p !== editKey);
       } else {
         if (!newPerms.includes(viewKey)) newPerms.push(viewKey);
       }

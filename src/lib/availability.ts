@@ -1,6 +1,4 @@
 // Shared availability helpers
-import { formatLocalYYYYMMDD } from './date';
-
 export const isOverlap = (start1: string, end1: string, start2: string, end2: string) => {
     if (!start1 || !end1 || !start2 || !end2) return false;
     // Treat date ranges as exclusive on transition boundaries (touching dates do not overlap).
@@ -83,21 +81,19 @@ export const isRoomAvailable = (
             }
         }
 
-        // Determine the relevant start/end date for this room on this contract (excluding temp rooms from renewal lock)
-        let roomRelevantStart: string | null = null;
+        // Determine the relevant end date for this room on this contract
         let roomRelevantEnd: string | null = null;
         if (c.main_room_id === roomId) {
-            roomRelevantStart = c.main_start_date || c.actual_check_in_date || c.contract_start_date || null;
             roomRelevantEnd = c.main_end_date || c.contract_end_date || null;
+        } else if (c.temp_room_id === roomId) {
+            roomRelevantEnd = c.temp_end_date || null;
         } else if (c.move_to_room_id === roomId) {
-            roomRelevantStart = c.move_start_date || null;
             roomRelevantEnd = c.move_end_date || c.contract_end_date || null;
         }
 
         if (roomRelevantEnd) {
             try {
-                const startsBeforeOrInRange = !roomRelevantStart || new Date(roomRelevantStart) <= new Date(checkEnd);
-                if (startsBeforeOrInRange && new Date(roomRelevantEnd) >= new Date(checkStart)) {
+                if (new Date(roomRelevantEnd) >= new Date(checkStart)) {
                     const intention = getContractIntention(intentions, c.id);
                     const nonLockIntents = ['not_renew', 'renew_no_room', 'renew'];
                     if (!nonLockIntents.includes(intention)) return false;
@@ -161,15 +157,7 @@ export const isRoomAvailable = (
     const checkValue = checkYear * 12 + checkMonth;
     const effValue = eff.year * 12 + eff.month;
 
-    if (currentContractId) {
-        const currentContract = contracts.find((c: any) => c.id === currentContractId);
-        const isExistingRoom = currentContract && (
-            currentContract.main_room_id === roomId ||
-            currentContract.temp_room_id === roomId ||
-            currentContract.move_to_room_id === roomId
-        );
-        if (isExistingRoom) return true;
-    }
+    if (currentContractId) return true;
     return checkValue === effValue;
 };
 
@@ -192,17 +180,14 @@ export const getRoomFreeWindow = (contracts: any[], roomId: string, searchStart:
     let freeEnd = '2099-12-31';
 
     for (const occ of occupied) {
-        if (isOverlap(searchStart, searchEnd, occ.start, occ.end)) {
-            return { start: '', end: '' };
-        }
-        if (new Date(occ.end) <= new Date(searchStart)) {
+        if (new Date(occ.end) < new Date(searchStart)) {
             const d = new Date(occ.end);
             d.setDate(d.getDate() + 1);
-            freeStart = formatLocalYYYYMMDD(d);
-        } else if (new Date(occ.start) >= new Date(searchEnd)) {
+            freeStart = d.toISOString().split('T')[0];
+        } else if (new Date(occ.start) > new Date(searchEnd)) {
             const d = new Date(occ.start);
             d.setDate(d.getDate() - 1);
-            freeEnd = formatLocalYYYYMMDD(d);
+            freeEnd = d.toISOString().split('T')[0];
             break;
         }
     }
@@ -214,7 +199,6 @@ export const getRoomOccupancyIntervals = (contracts: any[], roomId: string) => {
     const intervals: { start: Date; end: Date }[] = [];
 
     contracts.forEach((c: any) => {
-        if (c.status === 'cancelled') return;
         if (c.main_room_id === roomId) {
             const s = c.main_start_date || c.actual_check_in_date || c.contract_start_date;
             // Prefer the explicit main_end_date for when tenant moved rooms mid-contract.
@@ -372,10 +356,6 @@ export const computeLockedRooms = (
         if (!roomId) return;
         const startDateStr = specificStartDate || '';
         const startDate = startDateStr ? new Date(startDateStr).getTime() : 0;
-        // A future period that starts after checkEndStr cannot lock the checked range via renewal intentions.
-        if (checkEndStr && startDateStr && startDate > new Date(checkEndStr).getTime()) {
-            return;
-        }
         if (!latestContractByRoom[roomId] || latestContractByRoom[roomId].startDate < startDate) {
             latestContractByRoom[roomId] = { contract: c, startDate, role, endDateStr: specificEndDate };
         }

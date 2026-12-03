@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { isOverlap, isRoomAvailable, getRoomAvailability, getRoomAvailabilityText, computeGapInfo } from '../../lib/availability';
-import { formatLocalYYYYMMDD } from '../../lib/date';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -46,7 +45,7 @@ export default function AvailableRoomsPage() {
         // เดือนใน Date ของ JS จะเป็น 0-indexed (ม.ค. = 0) ดังนั้นต้อง -1 
         const end = new Date(year + 1, month - 1, 1); // ตั้งต้นเป็นวันที่ 1 ของเดือนเดิมในปีถัดไป
         end.setDate(end.getDate() - 1); // ถอยหลัง 1 วัน จะได้วันสุดท้ายของเดือนก่อนหน้าพอดี
-        return formatLocalYYYYMMDD(end);
+        return end.toISOString().split('T')[0];
     };
 
     // แก้ไขฟังก์ชันแปลงวันที่ไทย เพื่อป้องกันปัญหา Timezone เพี้ยนจาก String ISO
@@ -79,7 +78,7 @@ export default function AvailableRoomsPage() {
     // ส่งเลข ปี และ เดือน เข้าไปคำนวณแทนการส่ง String ISO
     const checkEnd = calculateEndDate(selectedYear, selectedMonth);
 
-    const getLockedRoomsForMonth = (targetStart: string) => {
+    const lockedRoomIds = useMemo(() => {
         const locked = new Set<string>();
 
         // จับคู่ intention เข้ากับ contract_id
@@ -134,7 +133,7 @@ export default function AvailableRoomsPage() {
                     // แปลงค่าเดือนเป็นตัวเลขเพื่อเปรียบเทียบง่ายขึ้น (เช่น 2026 * 12 + 8)
                     const vacantValue = vacantY * 12 + vacantM;
                     
-                    const viewDate = new Date(targetStart);
+                    const viewDate = new Date(checkStart);
                     const viewValue = viewDate.getFullYear() * 12 + (viewDate.getMonth() + 1); // เดือนที่กำลังกดดูบนหน้าเว็บ
                     
                     const currD = new Date();
@@ -181,7 +180,7 @@ export default function AvailableRoomsPage() {
                     endDate = c.contract_end_date;
                 }
                 
-                if (endDate && new Date(endDate) >= new Date(targetStart)) {
+                if (endDate && new Date(endDate) >= new Date(checkStart)) {
                     if (role === 'temp') {
                         locked.add(roomId);
                     } else {
@@ -214,11 +213,7 @@ export default function AvailableRoomsPage() {
         }
 
         return locked;
-    };
-
-    const lockedRoomIds = useMemo(() => {
-        return getLockedRoomsForMonth(checkStart);
-    }, [intentions, contracts, checkStart]);
+    }, [intentions, contracts, checkStart, checkEnd]);
 
     const overlappingData = useMemo(() => {
         // 1. หาเดือน/ปีที่เก่าที่สุดที่มีคนยังรอคิวอยู่
@@ -256,10 +251,9 @@ export default function AvailableRoomsPage() {
                 carriedOverIntoTarget = [...carriedOverWaitlists];
             }
 
-            const monthLockedRooms = getLockedRoomsForMonth(checkStartStr);
             const monthAvailable = roomsL.filter(r => 
                 isRoomAvailable(contracts, intentions, r.id, checkStartStr, checkEndStr) &&
-                !monthLockedRooms.has(r.id)
+                !lockedRoomIds.has(r.id)
             );
 
             const monthWaitlists = waitlists.filter(w => {

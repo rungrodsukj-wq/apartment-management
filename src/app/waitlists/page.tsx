@@ -1,9 +1,8 @@
 // src/app/waitlists/page.tsx
 'use client';
 
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
-import { formatLocalYYYYMMDD } from '../../lib/date';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { canEditPage, canDeletePage } from '../../lib/permissions';
@@ -29,7 +28,7 @@ interface Waitlist {
     queue_number?: number;
 }
 
-function WaitlistsPageContent() {
+export default function BookingsPage() {
     const { profile } = useAuth();
     const isEditable = canEditPage(profile, 'waitlists');
     const canDelete = canDeletePage(profile, 'waitlists');
@@ -99,14 +98,15 @@ function WaitlistsPageContent() {
                         .single();
                     
                     if (contractData?.contract_end_date) {
-                        const [ey, em, ed] = contractData.contract_end_date.split('-').map(Number);
-                        const startDate = new Date(ey, em - 1, ed);
+                        const endDate = new Date(contractData.contract_end_date);
+                        const startDate = new Date(endDate);
                         startDate.setDate(startDate.getDate() + 1);
-                        const startDateStr = formatLocalYYYYMMDD(startDate);
+                        const startDateStr = startDate.toISOString().split('T')[0];
                         
-                        const calcEndDate = new Date(startDate.getFullYear() + 1, startDate.getMonth(), startDate.getDate());
+                        const calcEndDate = new Date(startDate);
+                        calcEndDate.setFullYear(startDate.getFullYear() + 1);
                         calcEndDate.setDate(calcEndDate.getDate() - 1);
-                        const endDateStr = formatLocalYYYYMMDD(calcEndDate);
+                        const endDateStr = calcEndDate.toISOString().split('T')[0];
                         
                         newData.start_date = startDateStr;
                         newData.end_date = endDateStr;
@@ -152,10 +152,11 @@ function WaitlistsPageContent() {
 
     const calculateEndDate = (startDate: string) => {
         if (!startDate) return '';
-        const [y, m, d] = startDate.split('-').map(Number);
-        const end = new Date(y + 1, m - 1, d);
+        const start = new Date(startDate);
+        const end = new Date(start);
+        end.setFullYear(start.getFullYear() + 1);
         end.setDate(end.getDate() - 1);
-        return formatLocalYYYYMMDD(end);
+        return end.toISOString().split('T')[0];
     };
 
     const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -814,13 +815,5 @@ function WaitlistsPageContent() {
                 </div>
             )}
         </div>
-    );
-}
-
-export default function WaitlistsPage() {
-    return (
-        <Suspense fallback={<div className="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</div>}>
-            <WaitlistsPageContent />
-        </Suspense>
     );
 }

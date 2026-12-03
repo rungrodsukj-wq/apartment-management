@@ -197,22 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: 'ไม่พบข้อมูลผู้ใช้งาน' };
     }
 
-    const email = user.email || profile?.email;
-    if (!email) {
-      return { error: 'ไม่พบอีเมลของบัญชีผู้ใช้งาน' };
-    }
-
     try {
-      // ยืนยันรหัสผ่านปัจจุบันก่อนอนุญาตให้เปลี่ยนรหัสผ่านใหม่
-      const { error: verifyError } = await supabase.auth.signInWithPassword({
-        email,
-        password: currentPassword,
-      });
-
-      if (verifyError) {
-        return { error: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' };
-      }
-
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
@@ -225,9 +210,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await logAudit(profile, 'user_profiles', 'update', profile.id, 'เปลี่ยนรหัสผ่าน', null);
       }
       return { error: null };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน';
-      return { error: message };
+    } catch (err: any) {
+      return { error: err?.message || 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน' };
     }
   }
 

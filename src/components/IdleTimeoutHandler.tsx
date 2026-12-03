@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
 
-// เวลาในสภาวะปกติไม่มีการเคลื่อนไหว: 60 นาที (60 * 60 * 1000 ms)
+// เวลาในสภาวะปกติไม่มีการเคลื่อนไหว: 15 นาที (15 * 60 * 1000 ms)
 const DEFAULT_IDLE_TIME = 60 * 60 * 1000;
 // เวลาในการแจ้งเตือนนับถอยหลัง: 60 วินาที
 const WARNING_TIME = 60;
@@ -23,19 +23,14 @@ export default function IdleTimeoutHandler() {
   // ตรวจจับหน้าเว็บที่เป็น Auth / ไม่ต้องตรวจจับ Idle
   const isAuthPage = pathname === "/login" || pathname === "/register" || pathname === "/pending";
 
-  const cleanupTimers = useCallback(() => {
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
-  }, []);
-
-  const handleLogout = useCallback(async () => {
+  const handleLogout = async () => {
     cleanupTimers();
     setShowWarning(false);
     await logout();
     router.push("/login");
-  }, [cleanupTimers, logout, router]);
+  };
 
-  const resetIdleTimer = useCallback(() => {
+  const resetIdleTimer = () => {
     if (showWarning) return; // ถ้าแสดงหน้าต่างเตือนแล้ว ไม่ต้อง Reset จากการขยับเมาส์ทั่วไป จนกว่าจะคลิกปุ่มใช้งานต่อ
 
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -47,12 +42,18 @@ export default function IdleTimeoutHandler() {
         setCountdown(WARNING_TIME);
       }, DEFAULT_IDLE_TIME);
     }
-  }, [showWarning, user, isAuthPage]);
+  };
+
+  const cleanupTimers = () => {
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+  };
 
   // 1. ตรวจจับการเคลื่อนไหวของผู้ใช้งาน
   useEffect(() => {
     if (!user || isAuthPage) {
       cleanupTimers();
+      setShowWarning(false);
       return;
     }
 
@@ -72,7 +73,7 @@ export default function IdleTimeoutHandler() {
       });
       cleanupTimers();
     };
-  }, [user, isAuthPage, resetIdleTimer, cleanupTimers]);
+  }, [user, pathname, showWarning]);
 
   // 2. จัดการกับการนับถอยหลังตอนแสดง Warning Modal
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function IdleTimeoutHandler() {
     return () => {
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
     };
-  }, [showWarning, handleLogout]);
+  }, [showWarning]);
 
   const handleKeepWorking = () => {
     setShowWarning(false);

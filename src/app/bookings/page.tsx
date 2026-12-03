@@ -1,7 +1,7 @@
 // src/app/bookings/page.tsx
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +39,7 @@ const isValidDateRange = (start: string, end: string) => {
     return !!start && !!end && parseDateFromYYYYMMDD(start).getTime() <= parseDateFromYYYYMMDD(end).getTime();
 };
 
-export default function BookingsPage() {
+function BookingsPageContent() {
     const { profile } = useAuth();
     const isEditable = canEditPage(profile, 'bookings');
 
@@ -743,15 +743,17 @@ export default function BookingsPage() {
     const handleCreateTempEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newDate = e.target.value;
         if (newDate) {
+            let clamped = newDate;
+            if (createForm.contract_end_date && new Date(newDate) > new Date(createForm.contract_end_date)) {
+                clamped = createForm.contract_end_date;
+            }
             setCreateForm({
                 ...createForm,
-                temp_end_date: newDate,
-                main_start_date: (!createForm.main_start_date || createForm.main_start_date === createForm.temp_end_date)
-                    ? newDate
-                    : createForm.main_start_date,
+                temp_end_date: clamped,
+                main_start_date: clamped,
             });
         } else {
-            setCreateForm({ ...createForm, temp_end_date: '' });
+            setCreateForm({ ...createForm, temp_end_date: '', main_start_date: createForm.contract_start_date || '' });
         }
     };
 
@@ -767,7 +769,12 @@ export default function BookingsPage() {
             ? createForm.contract_end_date
             : proposedEnd || '';
 
-        setCreateForm({ ...createForm, temp_start_date: newDate, temp_end_date: clamped });
+        setCreateForm({
+            ...createForm,
+            temp_start_date: newDate,
+            temp_end_date: clamped,
+            main_start_date: clamped || createForm.main_start_date,
+        });
     };
 
     const moveCreateMainToTemp = () => {
@@ -964,7 +971,7 @@ export default function BookingsPage() {
                     const oldContract = contracts.find(c => c.id === editForm.id);
                     const originalRoom = rooms.find(r => r.id === oldContract?.main_room_id);
 
-                    await supabase
+                    const { error: wlInsertError } = await supabase
                         .from('waitlists')
                         .insert([
                             {
@@ -973,10 +980,15 @@ export default function BookingsPage() {
                                 room_type: originalRoom?.room_type || 'ไม่ระบุ',
                                 kitchen_type: originalRoom?.kitchen_type || 'ไม่ระบุ',
                                 view_preference: originalRoom?.view_direction || 'ไม่ระบุ',
+                                start_date: updatePayload.contract_start_date,
+                                end_date: updatePayload.contract_end_date,
                                 contract_id: editForm.id, // ผูก ID สัญญาไว้ด้วยเลยกันพลาด
-                                note: `สร้างอัตโนมัติเนื่องจากถูกลบห้องหลักออก (ห้องเดิม: ${originalRoom?.room_number || '-'})`
+                                allocation_note: `สร้างอัตโนมัติเนื่องจากถูกลบห้องหลักออก (ห้องเดิม: ${originalRoom?.room_number || '-'})`
                             }
                         ]);
+                    if (wlInsertError) {
+                        console.warn('Failed to auto-create waitlist on main room removal:', wlInsertError.message);
+                    }
                 }
             }
             // -----------------------------------------------------------
@@ -1062,6 +1074,27 @@ export default function BookingsPage() {
         if (createForm.has_temp_room && new Date(createForm.temp_start_date) > new Date(createForm.temp_end_date)) {
             alert('❌ วันที่เริ่มต้นห้องชั่วคราวต้องไม่เกินวันที่ย้ายออก');
             return;
+        }
+
+        // Re-check room availability before inserting to prevent overlapping bookings or month gaps
+        const excludeContractId = createForm.parent_contract_id || undefined;
+        const lockedMain = computeLockedRooms(contracts, intentions, effectiveMainStart, effectiveMainEnd, excludeContractId || null);
+        if (
+            !isRoomAvailable(contracts, intentions, createForm.main_room_id, effectiveMainStart, effectiveMainEnd, excludeContractId) ||
+            lockedMain.has(createForm.main_room_id)
+        ) {
+            alert('❌ ห้องหลักที่เลือกไม่ว่างหรือถูกล็อกในช่วงเวลาที่ระบุ');
+            return;
+        }
+        if (createForm.has_temp_room && createForm.temp_room_id) {
+            const lockedTemp = computeLockedRooms(contracts, intentions, createForm.temp_start_date, createForm.temp_end_date, excludeContractId || null);
+            if (
+                !isRoomAvailable(contracts, intentions, createForm.temp_room_id, createForm.temp_start_date, createForm.temp_end_date, excludeContractId) ||
+                lockedTemp.has(createForm.temp_room_id)
+            ) {
+                alert('❌ ห้องชั่วคราวที่เลือกไม่ว่างหรือถูกล็อกในช่วงเวลาที่ระบุ');
+                return;
+            }
         }
 
         const payload: any = {
@@ -1269,12 +1302,13 @@ export default function BookingsPage() {
                     onClick={() => {
                         const togglingOff = createForm.temp_room_id === room.id;
                         if (togglingOff) {
-                            setCreateForm({ ...createForm, temp_room_id: '', temp_end_date: '' });
+                            setCreateForm({ ...createForm, temp_room_id: '', temp_end_date: '', main_start_date: createForm.contract_start_date || '' });
                         } else {
                             const start = createForm.temp_start_date || createForm.actual_check_in_date || createForm.main_start_date || createForm.contract_start_date || '';
                             const defaultEnd = start ? addMonths(start, 2) : '';
                             const clamped = (createForm.contract_end_date && defaultEnd && new Date(defaultEnd) > new Date(createForm.contract_end_date)) ? createForm.contract_end_date : defaultEnd;
-                            setCreateForm({ ...createForm, temp_room_id: room.id, temp_end_date: clamped });
+                            const nextTempEnd = createForm.temp_end_date || clamped;
+                            setCreateForm({ ...createForm, temp_room_id: room.id, temp_end_date: nextTempEnd, main_start_date: nextTempEnd || createForm.main_start_date });
                         }
                     }}
                     className={`relative text-left rounded-2xl p-4 border transition-all w-full ${isSelected
@@ -1948,6 +1982,7 @@ export default function BookingsPage() {
                                                         has_temp_room: true,
                                                         temp_start_date: start,
                                                         temp_end_date: clamped,
+                                                        main_start_date: clamped || createForm.main_start_date,
                                                     });
                                                 }}
                                                 className="w-full flex items-center justify-center gap-2 py-4 bg-amber-50/40 dark:bg-amber-900/25 border-2 border-dashed border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 rounded-2xl text-sm font-bold hover:bg-amber-50 dark:hover:bg-amber-900/40 hover:border-amber-300 dark:hover:border-amber-700 transition-all shadow-sm"
@@ -1969,7 +2004,14 @@ export default function BookingsPage() {
                                                     )}
                                                     <button
                                                         type="button"
-                                                        onClick={() => setCreateForm({ ...createForm, has_temp_room: false, temp_room_id: '', temp_start_date: '', temp_end_date: '' })}
+                                                        onClick={() => setCreateForm({
+                                                            ...createForm,
+                                                            has_temp_room: false,
+                                                            temp_room_id: '',
+                                                            temp_start_date: '',
+                                                            temp_end_date: '',
+                                                            main_start_date: createForm.contract_start_date || '',
+                                                        })}
                                                         className="text-xs px-2.5 py-1.5 bg-white text-red-500 border border-red-200 rounded-xl font-bold hover:bg-red-50 shadow-sm"
                                                     >
                                                         ยกเลิก
@@ -2475,5 +2517,13 @@ export default function BookingsPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function BookingsPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</div>}>
+            <BookingsPageContent />
+        </Suspense>
     );
 }

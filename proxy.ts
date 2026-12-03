@@ -13,22 +13,10 @@ export default async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const isPublicRoute = path === '/login' || path === '/register' || path === '/pending';
-
-  // Optimistic check for Supabase session cookie
-  const allCookies = req.cookies.getAll();
-  const hasAuthCookie = allCookies.some(
-    cookie => cookie.name.startsWith('sb-') && cookie.name.endsWith('-auth-token')
-  );
-
-  if (!hasAuthCookie && !isPublicRoute) {
-    return NextResponse.redirect(new URL('/login', req.nextUrl));
-  }
-
-  if (hasAuthCookie && (path === '/login' || path === '/register')) {
-    return NextResponse.redirect(new URL('/', req.nextUrl));
-  }
-
+  // Note: Auth sessions are stored in per-tab window.sessionStorage (see src/lib/supabase.ts)
+  // to allow independent Production/Demo mode switching per tab, so Supabase auth cookies
+  // are not available here. Route protection and role checks are enforced in ClientLayoutWrapper
+  // and Supabase RLS policies.
   return NextResponse.next();
 }
 

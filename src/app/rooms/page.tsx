@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -41,7 +41,7 @@ const formatDate = (dateStr: string | null | undefined): string => {
     return `${d}-${m}-${y}`;
 };
 
-export default function RoomsPage() {
+function RoomsPageContent() {
     const { profile } = useAuth();
     const userCanEdit = canEditPage(profile, 'rooms');
     const [rooms, setRooms] = useState<Room[]>([]);
@@ -655,5 +655,13 @@ export default function RoomsPage() {
                 )}
             </div>
         </>
+    );
+}
+
+export default function RoomsPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</div>}>
+            <RoomsPageContent />
+        </Suspense>
     );
 }

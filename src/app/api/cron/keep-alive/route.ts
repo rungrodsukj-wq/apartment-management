@@ -1,9 +1,17 @@
 import { createClient } from '@supabase/supabase-js'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET
+  if (cronSecret) {
+    const authHeader = req.headers.get('authorization')
+    if (authHeader !== `Bearer ${cronSecret}`) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+  }
+
   // 1. ดึงค่า Environment Variables ของทั้ง 2 Databases
   const mainUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const mainKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -41,7 +49,8 @@ export async function GET() {
       message: "ปลุกระบบสำเร็จทั้ง Main DB และ Demo DB เรียบร้อยแล้ว!" 
     })
 
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown error'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

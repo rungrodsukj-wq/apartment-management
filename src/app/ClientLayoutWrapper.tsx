@@ -6,8 +6,18 @@ import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import { canAccessPage } from "../lib/permissions";
 import SidebarNav from "../components/SidebarNav";
-import Image from "next/image";
 import IdleTimeoutHandler from "../components/IdleTimeoutHandler";
+
+const ROUTE_PAGE_KEY_MAP: Record<string, string> = {
+  '/': 'dashboard',
+  '/rooms': 'rooms',
+  '/available-rooms': 'available_rooms',
+  '/waitlists': 'waitlists',
+  '/bookings': 'bookings',
+  '/renewal-check': 'renewal_check',
+  '/users': 'users',
+  '/activity': 'activity',
+};
 
 interface ClientLayoutWrapperProps {
   children: React.ReactNode;
@@ -42,7 +52,8 @@ export default function ClientLayoutWrapper({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isQuickActionOpen, setIsQuickActionOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const quickActionRef = useRef<HTMLDivElement | null>(null);
+  const mobileQuickActionRef = useRef<HTMLDivElement | null>(null);
+  const desktopQuickActionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const storedTheme = localStorage.getItem("theme");
@@ -88,17 +99,6 @@ export default function ClientLayoutWrapper({
     }
   }, [user, loading, pathname, isAuthPage, router]);
 
-  const routePageKeyMap: Record<string, string> = {
-    '/': 'dashboard',
-    '/rooms': 'rooms',
-    '/available-rooms': 'available_rooms',
-    '/waitlists': 'waitlists',
-    '/bookings': 'bookings',
-    '/renewal-check': 'renewal_check',
-    '/users': 'users',
-    '/activity': 'activity',
-  };
-
   useEffect(() => {
     if (loading || !user || !profile) return;
 
@@ -113,7 +113,7 @@ export default function ClientLayoutWrapper({
       return;
     }
 
-    const pageKey = routePageKeyMap[pathname];
+    const pageKey = ROUTE_PAGE_KEY_MAP[pathname];
     if (pageKey && !canAccessPage(profile, pageKey)) {
       router.push('/');
     }
@@ -123,7 +123,10 @@ export default function ClientLayoutWrapper({
     if (!isQuickActionOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (quickActionRef.current && !quickActionRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const clickedInsideMobile = mobileQuickActionRef.current?.contains(target);
+      const clickedInsideDesktop = desktopQuickActionRef.current?.contains(target);
+      if (!clickedInsideMobile && !clickedInsideDesktop) {
         setIsQuickActionOpen(false);
       }
     };
@@ -148,6 +151,16 @@ export default function ClientLayoutWrapper({
   // หากเป็นหน้า login, register, หรือ pending ไม่ต้องเรนเดอร์แถบข้าง
   if (isAuthPage) {
     return <>{children}</>;
+  }
+
+  // ป้องกันการแสดงผลหน้า protected ชั่วขณะก่อน redirect เมื่อยังไม่ได้ล็อกอินหรือบัญชียังไม่ active
+  if (!user || !profile || profile.status !== 'active') {
+    return (
+      <div className="min-h-screen bg-[#0A2647] flex flex-col items-center justify-center">
+        <div className="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin mb-4"></div>
+        <p className="text-white/60 text-sm font-medium tracking-wide">กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</p>
+      </div>
+    );
   }
 
   const displayName = profile?.user_name || "ผู้ใช้งาน";
@@ -330,7 +343,7 @@ export default function ClientLayoutWrapper({
 
             <div className="flex items-center gap-2 shrink-0">
               {/* Mobile Quick Action Menu */}
-              <div className="relative" ref={quickActionRef}>
+              <div className="relative" ref={mobileQuickActionRef}>
                 <button
                   type="button"
                   onClick={() => setIsQuickActionOpen((open) => !open)}
@@ -406,7 +419,7 @@ export default function ClientLayoutWrapper({
           {/* Search, Notifications & Quick Actions */}
           <div className="flex items-center gap-4">
             {/* กดแล้วจะมีเมนูลัดขึ้นมา เช่น เพิ่มห้องพัก จองไม่ระบุห้อง จองระบุห้อง */}
-            <div className="relative" ref={quickActionRef}>
+            <div className="relative" ref={desktopQuickActionRef}>
               <button
                 type="button"
                 onClick={() => setIsQuickActionOpen((open) => !open)}

@@ -17,7 +17,29 @@ export function isAdmin(role: UserRole | undefined | null): boolean {
   return role === 'admin';
 }
 
-const buildPagePermission = (pageKey: string, mode: 'view' | 'edit' | 'delete') => `${pageKey}:${mode}`;
+export const buildPagePermission = (pageKey: string, mode: 'view' | 'edit' | 'delete') => `${pageKey}:${mode}`;
+
+export function hasPermissionInList(
+  perms: string[] | undefined | null,
+  pageKey: string,
+  mode: 'view' | 'edit' | 'delete'
+): boolean {
+  const list = perms || [];
+
+  if (mode === 'view') {
+    return (
+      list.includes(pageKey) ||
+      list.includes(buildPagePermission(pageKey, 'view')) ||
+      list.includes(buildPagePermission(pageKey, 'edit'))
+    );
+  }
+
+  if (mode === 'edit') return list.includes(buildPagePermission(pageKey, 'edit'));
+
+  if (mode === 'delete') return list.includes(buildPagePermission(pageKey, 'delete'));
+
+  return false;
+}
 
 export function hasPagePermission(
   profile: UserProfile | undefined | null,
@@ -31,22 +53,7 @@ export function hasPagePermission(
   if (profile.role === 'admin' || profile.role === 'owner') return true;
   if (mode === 'view' && profile.role === 'viewer') return true;
 
-  const perms = profile.page_permissions || [];
-
-  if (mode === 'view') {
-    return (
-      perms.includes(pageKey) ||
-      perms.includes(buildPagePermission(pageKey, 'view')) ||
-      perms.includes(buildPagePermission(pageKey, 'edit'))
-    );
-  }
-
-  if (mode === 'edit') return perms.includes(buildPagePermission(pageKey, 'edit'));
-
-  // delete
-  if (mode === 'delete') return perms.includes(buildPagePermission(pageKey, 'delete'));
-
-  return false;
+  return hasPermissionInList(profile.page_permissions, pageKey, mode);
 }
 
 export function canAccessPage(profile: UserProfile | undefined | null, pageKey: string): boolean {

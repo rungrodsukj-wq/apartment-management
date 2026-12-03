@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { canEditPage } from '../../lib/permissions';
 import { logAudit, describeChanges } from '../../lib/audit';
+import { formatLocalYYYYMMDD } from '../../lib/date';
 
 const formatDateTH = (dateStr: string) => {
     if (!dateStr) return '-';
@@ -91,7 +92,9 @@ export default function RenewalCheckPage() {
 
         if (cData && iData) {
             const existingContractIds = new Set(iData.map((item: any) => item.contract_id));
-            const missingContracts = cData.filter((contract: any) => contract.id && !existingContractIds.has(contract.id));
+            const missingContracts = cData.filter(
+                (contract: any) => contract.id && contract.status !== 'cancelled' && !existingContractIds.has(contract.id)
+            );
                 if (missingContracts.length > 0) {
                 const today = new Date();
                 const surveyMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
@@ -186,6 +189,7 @@ export default function RenewalCheckPage() {
 
         return contracts
             .filter(c => {
+                if (c.status === 'cancelled' || c.status === 'completed') return false;
                 if (!c.contract_end_date) return false;
                 const end = new Date(c.contract_end_date);
                 end.setHours(0, 0, 0, 0);
@@ -292,14 +296,14 @@ export default function RenewalCheckPage() {
             let startStr: string | null = null;
             let endStr: string | null = null;
             if (contractData.contract_end_date) {
-                const newStart = new Date(contractData.contract_end_date);
+                const [ey, em, ed] = contractData.contract_end_date.split('-').map(Number);
+                const newStart = new Date(ey, em - 1, ed);
                 newStart.setDate(newStart.getDate() + 1);
-                startStr = newStart.toISOString().split('T')[0];
+                startStr = formatLocalYYYYMMDD(newStart);
 
-                const calcEnd = new Date(startStr);
-                calcEnd.setFullYear(calcEnd.getFullYear() + 1);
+                const calcEnd = new Date(newStart.getFullYear() + 1, newStart.getMonth(), newStart.getDate());
                 calcEnd.setDate(calcEnd.getDate() - 1);
-                endStr = calcEnd.toISOString().split('T')[0];
+                endStr = formatLocalYYYYMMDD(calcEnd);
             }
 
             // Build delete query using known fields (`name`, `start_date`, `end_date`).

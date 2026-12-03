@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-import { getRoomOccupancyIntervals, getRoomAvailability, getNextAvailableDate, getRoomAvailabilityText, isRoomAvailable, computeGapInfo } from '../../../lib/availability';
+import { getRoomAvailability, getNextAvailableDate, getRoomAvailabilityText, isRoomAvailable, computeGapInfo } from '../../../lib/availability';
+import { formatLocalYYYYMMDD } from '../../../lib/date';
 import { useAuth } from '../../../context/AuthContext';
-import { canEdit } from '../../../lib/permissions';
-import { logAudit, describeChanges } from '../../../lib/audit';
+import { canEditPage } from '../../../lib/permissions';
+import { logAudit } from '../../../lib/audit';
 
 interface Waitlist {
     id: string;
@@ -50,7 +51,7 @@ interface Contract {
     contract_end_date?: string;
 }
 
-export default function AllocateRoomPage() {
+function AllocateRoomPageContent() {
     const { profile, loading: authLoading } = useAuth();
     const params = useParams();
     const router = useRouter();
@@ -94,24 +95,26 @@ export default function AllocateRoomPage() {
     };
 
     useEffect(() => {
-        if (assignAs === 'temp' && selectedRoomId && waitlist) {
-            const defaultEndDate = new Date(waitlist.start_date);
-            defaultEndDate.setMonth(defaultEndDate.getMonth() + 2);
-            defaultEndDate.setDate(defaultEndDate.getDate() - 1);
+        if (assignAs === 'temp' && selectedRoomId && waitlist && !tempContractId) {
+            setTempEndDate((prev) => {
+                if (prev) return prev;
+                const [sy, sm, sd] = waitlist.start_date.split('-').map(Number);
+                const defaultEndDate = new Date(sy, sm - 1, sd);
+                defaultEndDate.setMonth(defaultEndDate.getMonth() + 2);
+                defaultEndDate.setDate(defaultEndDate.getDate() - 1);
 
-            const contractEndDate = new Date(waitlist.end_date);
-            if (defaultEndDate > contractEndDate) {
-                defaultEndDate.setTime(contractEndDate.getTime());
-            }
+                const [ey, em, ed] = waitlist.end_date.split('-').map(Number);
+                const contractEndDate = new Date(ey, em - 1, ed);
+                if (defaultEndDate > contractEndDate) {
+                    defaultEndDate.setTime(contractEndDate.getTime());
+                }
 
-            const yyyy = defaultEndDate.getFullYear();
-            const mm = String(defaultEndDate.getMonth() + 1).padStart(2, '0');
-            const dd = String(defaultEndDate.getDate()).padStart(2, '0');
-            setTempEndDate(`${yyyy}-${mm}-${dd}`);
-        } else {
+                return formatLocalYYYYMMDD(defaultEndDate);
+            });
+        } else if (assignAs !== 'temp' && !tempContractId) {
             setTempEndDate('');
         }
-    }, [assignAs, selectedRoomId, waitlist, allContracts]);
+    }, [assignAs, selectedRoomId, waitlist, tempContractId]);
 
     async function fetchData() {
         setLoading(true);
@@ -318,8 +321,8 @@ export default function AllocateRoomPage() {
                 const note = `จัดสรรห้องชั่วคราว: ${roomLabel}`;
                 const { error: wlErr } = await supabase.from('waitlists').update({ status: 'จัดสรรชั่วคราว', allocation_note: note }).eq('id', waitlistId);
                 if (!wlErr) {
-                    await logAudit(profile, 'waitlists', 'update', waitlistId, 'อัปเดตสถานะ waitlist เป็นจัดสรรชั่วคราว และเพิ่มโน้ต (allocation_note)', { status: 'จัดสรรชั่วคร่าว', allocation_note: note, contract_id: insertedContractId });
-                    setWaitlist({ ...waitlist, status: 'จัดสรรชั่วคร่าว', allocation_note: note });
+                    await logAudit(profile, 'waitlists', 'update', waitlistId, 'อัปเดตสถานะ waitlist เป็นจัดสรรชั่วคราว และเพิ่มโน้ต (allocation_note)', { status: 'จัดสรรชั่วคราว', allocation_note: note, contract_id: insertedContractId });
+                    setWaitlist({ ...waitlist, status: 'จัดสรรชั่วคราว', allocation_note: note });
                 }
             }
         }
@@ -330,6 +333,12 @@ export default function AllocateRoomPage() {
 
     const handleMoveAllocation = async (roomId: string) => {
         if (!moveContractId || !waitlist) return;
+
+        const { availableFrom } = getRoomAvailability(allContracts, roomId, waitlist.start_date);
+        if (new Date(waitlist.start_date) < availableFrom) {
+            alert(`ไม่สามารถย้ายเข้าได้ในวันที่เลือก! ห้องนี้จะว่างตั้งแต่วันที่ ${availableFrom.toLocaleDateString('th-TH')} เป็นต้นไป`);
+            return;
+        }
 
         const room = rooms.find(r => r.id === roomId);
         if (!window.confirm(`ยืนยันการย้ายไปยังห้อง ${room?.room_number} ใช่หรือไม่?`)) return;
@@ -362,7 +371,7 @@ export default function AllocateRoomPage() {
 
     if (authLoading || loading) return <div className="p-10 text-center text-gray-500">กำลังโหลดข้อมูล...</div>;
 
-    if (!profile || !canEdit(profile.role)) {
+    if (!profile || !canEditPage(profile, 'waitlists')) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
                 <div className="text-red-500 text-5xl mb-4">⚠️</div>
@@ -393,10 +402,12 @@ export default function AllocateRoomPage() {
             if (c.status === 'cancelled') continue;
             const intent = c.id ? byContract[c.id] : undefined;
 
-            // main room
-            if (c.main_room_id) {
+            // main room (skip if tenant moved to move_to_room_id)
+            if (c.main_room_id && (!c.move_to_room_id || c.move_to_room_id === c.main_room_id)) {
+                const startDate = c.main_start_date || c.actual_check_in_date || c.contract_start_date;
                 const endDate = c.main_end_date || c.contract_end_date;
-                if (endDate && new Date(endDate) >= new Date(searchStartDate)) {
+                const startsBeforeOrInRange = !waitlist.end_date || !startDate || new Date(startDate) <= new Date(waitlist.end_date);
+                if (startsBeforeOrInRange && endDate && new Date(endDate) >= new Date(searchStartDate)) {
                     if (!intent || !nonLockIntents.includes(intent.intention)) locked.add(c.main_room_id);
                 }
             }
@@ -410,8 +421,10 @@ export default function AllocateRoomPage() {
 
             // move-to room
             if (c.move_to_room_id) {
+                const startDate = c.move_start_date;
                 const endDate = c.move_end_date || c.contract_end_date;
-                if (endDate && new Date(endDate) >= new Date(searchStartDate)) {
+                const startsBeforeOrInRange = !waitlist.end_date || !startDate || new Date(startDate) <= new Date(waitlist.end_date);
+                if (startsBeforeOrInRange && endDate && new Date(endDate) >= new Date(searchStartDate)) {
                     if (!intent || !nonLockIntents.includes(intent.intention)) locked.add(c.move_to_room_id);
                 }
             }
@@ -992,5 +1005,13 @@ export default function AllocateRoomPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function AllocateRoomPage() {
+    return (
+        <Suspense fallback={<div className="p-10 text-center text-gray-500">กำลังโหลดข้อมูล...</div>}>
+            <AllocateRoomPageContent />
+        </Suspense>
     );
 }

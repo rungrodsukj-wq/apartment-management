@@ -5,7 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { getRoomOccupancyIntervals, getRoomAvailability, getNextAvailableDate, getRoomAvailabilityText, isRoomAvailable, computeGapInfo } from '../../../lib/availability';
 import { useAuth } from '../../../context/AuthContext';
-import { canEdit } from '../../../lib/permissions';
+import { canEditPage } from '../../../lib/permissions';
 import { logAudit, describeChanges } from '../../../lib/audit';
 
 interface Waitlist {
@@ -362,7 +362,8 @@ export default function AllocateRoomPage() {
 
     if (authLoading || loading) return <div className="p-10 text-center text-gray-500">กำลังโหลดข้อมูล...</div>;
 
-    if (!profile || !canEdit(profile.role)) {
+    const requiredPageKey = waitlistId === 'move' ? 'bookings' : 'waitlists';
+    if (!profile || !canEditPage(profile, requiredPageKey)) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
                 <div className="text-red-500 text-5xl mb-4">⚠️</div>

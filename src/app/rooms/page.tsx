@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
-import { canEditPage, canEdit } from '../../lib/permissions';
+import { canEditPage } from '../../lib/permissions';
 import { logAudit, describeChanges } from '../../lib/audit';
 
 // 1. เพิ่ม floor ใน Interface
@@ -71,10 +71,10 @@ export default function RoomsPage() {
     }, []);
 
     useEffect(() => {
-        if (canEdit(profile?.role) && searchParams.get('quickAction') === 'newRoom') {
+        if (userCanEdit && searchParams.get('quickAction') === 'newRoom') {
             handleOpenModal();
         }
-    }, [searchParams, profile?.role]);
+    }, [searchParams, userCanEdit]);
 
     useEffect(() => {
         let newKitchen = formData.kitchen_type;

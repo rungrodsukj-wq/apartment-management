@@ -360,20 +360,30 @@ export default function AllocateRoomPage() {
         router.push('/bookings');
     };
 
-    if (authLoading || loading) return <div className="p-10 text-center text-gray-500">กำลังโหลดข้อมูล...</div>;
+    if (authLoading || loading) {
+        return (
+            <div className="min-h-[40vh] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-[#0A2647]/20 border-t-[#0A2647] rounded-full animate-spin" aria-label="กำลังโหลด"></div>
+            </div>
+        );
+    }
 
     const requiredPageKey = waitlistId === 'move' ? 'bookings' : 'waitlists';
     if (!profile || !canEditPage(profile, requiredPageKey)) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-                <div className="text-red-500 text-5xl mb-4">⚠️</div>
-                <h2 className="text-2xl font-bold text-[#0A2647] mb-2">ไม่มีสิทธิ์เข้าถึง</h2>
-                <p className="text-slate-500">เฉพาะผู้ดูแลระบบ เจ้าของหอพัก หรือพนักงานที่มีสิทธิ์เท่านั้นที่สามารถจัดสรรห้องได้</p>
+                <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200/70 text-red-600 flex items-center justify-center mb-4">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                    </svg>
+                </div>
+                <h2 className="text-xl font-semibold text-[#0A2647] mb-1.5">ไม่มีสิทธิ์เข้าถึง</h2>
+                <p className="text-sm text-slate-500 max-w-md">เฉพาะผู้ดูแลระบบ เจ้าของหอพัก หรือพนักงานที่มีสิทธิ์เท่านั้นที่สามารถจัดสรรห้องได้</p>
             </div>
         );
     }
 
-    if (!waitlist) return <div className="p-10 text-center text-gray-500">ไม่พบข้อมูลการจอง...</div>;
+    if (!waitlist) return <div className="p-10 text-center text-sm text-slate-500">ไม่พบข้อมูลการจอง</div>;
 
     const searchStartDate = getSearchStartDate();
 
@@ -491,68 +501,67 @@ export default function AllocateRoomPage() {
     }
 
     return (
-        <div className="p-4 md:p-8 max-w-6xl mx-auto w-full space-y-8">
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col gap-4">
+        <div className="p-6 md:p-8 max-w-6xl mx-auto w-full space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col gap-4">
                 <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                     <div>
                         {waitlist.allocation_note && (
-                            <div className="mb-2 text-sm font-semibold text-amber-800 bg-amber-100 px-3 py-1 rounded-lg inline-block">{waitlist.allocation_note}</div>
+                            <div className="mb-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-md inline-block">{waitlist.allocation_note}</div>
                         )}
-                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">จัดสรรห้องให้คุณ {waitlist.name}</h1>
-                        <p className="text-sm text-gray-500">เลือกห้องพักที่ตรงกับเงื่อนไขการจองด้านล่าง</p>
+                        <h1 className="text-2xl font-semibold text-[#0A2647] tracking-tight mb-1">จัดสรรห้องให้คุณ {waitlist.name}</h1>
+                        <p className="text-sm text-slate-500">เลือกห้องพักที่ตรงกับเงื่อนไขการจองด้านล่าง</p>
                     </div>
-                    <div className="flex flex-wrap md:justify-end gap-3 text-sm w-full md:w-auto">
-                        <div className="bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-                            <span className="text-gray-400 block text-[10px] uppercase font-bold">ประเภทห้อง</span>
-                            <span className="font-medium text-gray-800">{waitlist.room_type || 'ไม่ระบุ'}</span>
+                    <div className="flex flex-wrap md:justify-end gap-2.5 text-sm w-full md:w-auto">
+                        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                            <span className="text-slate-500 block text-xs">ประเภทห้อง</span>
+                            <span className="font-medium text-slate-800">{waitlist.room_type || 'ไม่ระบุ'}</span>
                         </div>
-                        <div className="bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-                            <span className="text-gray-400 block text-[10px] uppercase font-bold">ประเภทครัว</span>
-                            <span className="font-medium text-gray-800">{waitlist.kitchen_type || 'ไม่ระบุ'}</span>
+                        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                            <span className="text-slate-500 block text-xs">ประเภทครัว</span>
+                            <span className="font-medium text-slate-800">{waitlist.kitchen_type || 'ไม่ระบุ'}</span>
                         </div>
-                        <div className="bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-                            <span className="text-gray-400 block text-[10px] uppercase font-bold">ทิศ/วิว</span>
-                            <span className="font-medium text-gray-800">{waitlist.view_preference || 'ไม่ระบุ'}</span>
+                        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                            <span className="text-slate-500 block text-xs">ทิศ/วิว</span>
+                            <span className="font-medium text-slate-800">{waitlist.view_preference || 'ไม่ระบุ'}</span>
                         </div>
-                        <div className="bg-blue-50 px-4 py-2 rounded-xl border border-blue-100">
-                            <span className="text-blue-400 block text-[10px] uppercase font-bold">ช่วงเวลาที่ต้องการ</span>
-                            <span className="font-bold text-blue-700">{new Date(waitlist.start_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(waitlist.end_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                            <span className="text-slate-500 block text-xs">ช่วงเวลาที่ต้องการ</span>
+                            <span className="font-semibold text-[#0A2647] tabular-nums">{new Date(waitlist.start_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(waitlist.end_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                         </div>
-                        <div className="bg-green-50 px-4 py-2 rounded-xl border border-green-100">
-                            <span className="text-green-400 block text-[10px] uppercase font-bold">ชั้นที่ต้องการ</span>
-                            <span className="font-bold text-green-700">{waitlist.preferred_floors?.join(', ') || 'ไม่ระบุ'}</span>
+                        <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/80">
+                            <span className="text-slate-500 block text-xs">ชั้นที่ต้องการ</span>
+                            <span className="font-medium text-slate-800 tabular-nums">{waitlist.preferred_floors?.join(', ') || 'ไม่ระบุ'}</span>
                         </div>
                         {tempContractId && (
-                            <button onClick={openTempEditModal} className="px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm hover:bg-amber-100 transition-colors">แก้ไขการจัดสรรชั่วคราว</button>
+                            <button onClick={openTempEditModal} className="px-3.5 py-2 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs font-medium hover:bg-amber-100/70 transition-colors cursor-pointer">แก้ไขการจัดสรรชั่วคราว</button>
                         )}
                     </div>
                 </div>
 
                 {waitlist.special_request && (
-                    <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200 w-full mt-2">
-                        <span className="text-yellow-700 text-[10px] uppercase font-bold block mb-1 flex items-center gap-1">
-                            📌 คำขอพิเศษ (Special Request)
+                    <div className="bg-amber-50/70 p-4 rounded-xl border border-amber-200/70 w-full">
+                        <span className="text-amber-800 text-xs font-medium block mb-1">
+                            คำขอพิเศษ (Special Request)
                         </span>
-                        <p className="text-yellow-900 text-sm">{waitlist.special_request}</p>
+                        <p className="text-slate-800 text-sm">{waitlist.special_request}</p>
                     </div>
                 )}
-                {/* Debug panel removed */}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <div className={`space-y-6 ${isMove ? 'col-span-1 lg:col-span-3' : 'col-span-1 lg:col-span-2'}`}>
                     <div>
-                        <h2 className="text-lg font-bold text-green-600 mb-3 flex items-center gap-2">
-                            <span>✨</span> ห้องว่างตรงตามกำหนด (Perfect Match)
+                        <h2 className="text-base font-semibold text-emerald-700 mb-3 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            ห้องว่างตรงตามกำหนด (Perfect Match)
                         </h2>
                         <div className="space-y-3">
                             {perfectMatches.length > 0 ? perfectMatches.map(room => {
-                                const { availableFrom, availableUntil } = getRoomAvailability(allContracts, room.id, searchStartDate);
-                                const gap = formatGap(availableFrom, new Date(waitlist.start_date));
+                                const { availableFrom } = getRoomAvailability(allContracts, room.id, searchStartDate);
+                                const isSelected = selectedRoomId === room.id;
                                 return (
                                     <div
                                         key={room.id}
-                                        // 🌟 เลือกให้เป็น Main Room
                                         onClick={() => {
                                             if (isMove) {
                                                 handleMoveAllocation(room.id);
@@ -560,229 +569,198 @@ export default function AllocateRoomPage() {
                                                 setSelectedRoomId(room.id); setAssignAs('main');
                                             }
                                         }}
-                                        className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedRoomId === room.id ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/40 dark:text-white' : 'border-gray-200 bg-white hover:border-blue-300 dark:border-gray-700 dark:bg-neutral-800 dark:hover:border-blue-400 dark:text-gray-300 dark:opacity-60 dark:hover:opacity-100'}`}
+                                        className={`p-4 rounded-xl border cursor-pointer transition-colors ${isSelected ? 'border-[#0A2647] bg-slate-50 ring-2 ring-[#0A2647]/15 dark:border-[#e8d8c3]/40 dark:bg-white/10' : 'border-slate-200/80 bg-white hover:border-slate-300'}`}
                                     >
-                                        <div className="flex justify-between items-center">
-                                            <div className="font-bold text-lg text-gray-900 dark:text-white">ห้อง {room.room_number}</div>
-                                            <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-md font-bold">พร้อมเข้าอยู่ตรงวัน</div>
+                                        <div className="flex justify-between items-center gap-2">
+                                            <div className="font-semibold text-base text-[#0A2647] tabular-nums">ห้อง {room.room_number}</div>
+                                            <div className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-0.5 rounded-md font-medium">พร้อมเข้าอยู่ตรงวัน</div>
                                         </div>
-                                        <div className="text-sm text-gray-500 mt-2 flex gap-4">
-                                            <span>🛏️ {room.room_type}</span>
-                                            <span>🍳 {room.kitchen_type}</span>
-                                            <span>🧭 {room.view_direction}</span>
+                                        <div className="text-sm text-slate-600 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                                            <span>{room.room_type}</span>
+                                            <span>{room.kitchen_type}</span>
+                                            <span>{room.view_direction}</span>
                                         </div>
-                                        <div className="text-xs font-semibold text-gray-600 mt-3 bg-gray-50 p-2 rounded-lg border border-gray-100 inline-flex items-center gap-1.5 w-full">
-                                            📅 {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
+                                        <div className="text-xs font-medium text-slate-600 mt-2.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70 flex items-center gap-2 tabular-nums">
+                                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                                            {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
                                         </div>
                                         {(() => {
                                             const gapInfo = computeGapInfo(availableFrom, new Date(waitlist.start_date));
                                             if (!gapInfo) return null;
                                             return (
-                                                <div className="text-xs text-amber-700 mt-2 font-medium">ช่องว่าง: {gapInfo.totalDays} วัน</div>
+                                                <div className="text-xs text-amber-700 mt-2 font-medium tabular-nums">ช่องว่าง: {gapInfo.totalDays} วัน</div>
                                             );
                                         })()}
                                     </div>
                                 );
                             }) : (
-                                <div className="p-5 text-center border border-dashed border-gray-300 rounded-xl text-gray-400 text-sm bg-gray-50">
-                                    ไม่มีห้องที่ว่างตรงตามสเปคและครอบคลุมเวลาเป๊ะๆ ในขณะนี้
+                                <div className="p-5 text-center border border-dashed border-slate-200 rounded-xl text-slate-400 text-sm bg-slate-50/70">
+                                    ไม่มีห้องที่ว่างตรงตามสเปคและครอบคลุมเวลาในขณะนี้
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    {/* {partialMatches.length > 0 && (
-                        <div className="pt-4 border-t border-gray-200">
-                            <h2 className="text-lg font-bold text-yellow-600 mb-3 flex items-center gap-2">
-                                <span>⚠️</span> ห้องตรงสเปค ว่างพร้อมอยู่ (แต่ต้องย้ายออกทีหลัง)
-                            </h2>
-                            <div className="space-y-3">
-                                {partialMatches.map(room => {
-                                    const { availableUntil } = getRoomAvailability(allContracts, room.id, waitlist.start_date);
-                                    return (
-                                        <div
-                                            key={room.id}
-                                            // 🌟 เลือกให้เป็น Temp Room อัตโนมัติ!
-                                            onClick={() => { setSelectedRoomId(room.id); setAssignAs('temp'); }}
-                                            className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedRoomId === room.id ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/40 dark:text-white' : 'border-gray-200 bg-white hover:border-yellow-300 dark:border-gray-700 dark:bg-neutral-800 dark:hover:border-yellow-300 dark:text-gray-300 dark:opacity-60 dark:hover:opacity-100'}`}
-                                        >
-                                            <div className="flex justify-between items-center">
-                                                <div className="font-bold text-lg text-gray-900 dark:text-white">ห้อง {room.room_number}</div>
-                                                <div className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-md font-bold">
-                                                    อยู่ได้ถึง {availableUntil ? availableUntil.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
-                                                </div>
-                                            </div>
-                                            <div className="text-sm text-gray-500 mt-2 flex gap-4">
-                                                <span>🛏️ {room.room_type}</span>
-                                                <span>🍳 {room.kitchen_type}</span>
-                                                <span>🧭 {room.view_direction}</span>
-                                            </div>
-                                            <div className="text-xs font-semibold text-yellow-800 mt-3 bg-yellow-50 p-2 rounded-lg border border-yellow-100 inline-flex items-center gap-1.5 w-full">
-                                                📅 {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )} */}
-
-                    <div className="pt-4 border-t border-gray-200 mt-6">
-                        <h2 className="text-lg font-bold text-blue-500 mb-3 flex items-center gap-2">
-                            <span>💡</span> ห้องทางเลือก (ไม่ตรงสเปค แต่เข้าอยู่ได้เลย)
+                    <div className="pt-5 border-t border-slate-200/80">
+                        <h2 className="text-base font-semibold text-[#0A2647] mb-3 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-sky-500" aria-hidden="true"></span>
+                            ห้องทางเลือก (ไม่ตรงสเปค แต่เข้าอยู่ได้เลย)
                         </h2>
                         <div className="space-y-3">
-                            {alternativeMatches.length > 0 ? alternativeMatches.map(room => (
-                                <div
-                                    key={room.id}
-                                    // 🌟 เลือกให้เป็น Main Room
-                                    onClick={() => {
-                                        if (isMove) {
-                                            handleMoveAllocation(room.id);
-                                        } else {
-                                            setSelectedRoomId(room.id); setAssignAs('main');
-                                        }
-                                    }}
-                                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all opacity-80 hover:opacity-100 ${selectedRoomId === room.id ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/30 dark:text-white' : 'border-gray-200 bg-gray-50 hover:border-blue-300 dark:border-gray-700 dark:bg-neutral-800 dark:hover:border-blue-400 dark:text-gray-300 dark:opacity-60 dark:hover:opacity-100'}`}
-                                >
-                                    <div className="flex justify-between items-center">
-                                        <div className="font-bold text-lg text-gray-900 dark:text-white">ห้อง {room.room_number}</div>
-                                        <div className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-md font-bold">สเปคอื่นที่พร้อมเข้าอยู่</div>
+                            {alternativeMatches.length > 0 ? alternativeMatches.map(room => {
+                                const isSelected = selectedRoomId === room.id;
+                                return (
+                                    <div
+                                        key={room.id}
+                                        onClick={() => {
+                                            if (isMove) {
+                                                handleMoveAllocation(room.id);
+                                            } else {
+                                                setSelectedRoomId(room.id); setAssignAs('main');
+                                            }
+                                        }}
+                                        className={`p-4 rounded-xl border cursor-pointer transition-colors ${isSelected ? 'border-[#0A2647] bg-slate-50 ring-2 ring-[#0A2647]/15 dark:border-[#e8d8c3]/40 dark:bg-white/10' : 'border-slate-200/80 bg-white hover:border-slate-300'}`}
+                                    >
+                                        <div className="flex justify-between items-center gap-2">
+                                            <div className="font-semibold text-base text-[#0A2647] tabular-nums">ห้อง {room.room_number}</div>
+                                            <div className="text-xs bg-sky-50 text-sky-700 border border-sky-200/70 px-2.5 py-0.5 rounded-md font-medium">สเปคอื่นที่พร้อมเข้าอยู่</div>
+                                        </div>
+                                        <div className="text-sm text-slate-600 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                                            <span className={waitlist.room_type && waitlist.room_type !== 'ไม่ระบุ' && waitlist.room_type !== room.room_type ? 'text-red-600 font-medium' : ''}>{room.room_type}</span>
+                                            <span className={waitlist.kitchen_type && waitlist.kitchen_type !== 'ไม่ระบุ' && waitlist.kitchen_type !== room.kitchen_type ? 'text-red-600 font-medium' : ''}>{room.kitchen_type}</span>
+                                            <span className={waitlist.view_preference && waitlist.view_preference !== 'ไม่ระบุ' && waitlist.view_preference !== room.view_direction ? 'text-red-600 font-medium' : ''}>{room.view_direction}</span>
+                                        </div>
+                                        <div className="text-xs font-medium text-slate-600 mt-2.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70 flex items-center gap-2 tabular-nums">
+                                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                                            {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
+                                        </div>
                                     </div>
-                                    <div className="text-sm text-gray-500 mt-2 flex gap-4">
-                                        <span className={waitlist.room_type && waitlist.room_type !== 'ไม่ระบุ' && waitlist.room_type !== room.room_type ? 'text-red-500' : ''}>🛏️ {room.room_type}</span>
-                                        <span className={waitlist.kitchen_type && waitlist.kitchen_type !== 'ไม่ระบุ' && waitlist.kitchen_type !== room.kitchen_type ? 'text-red-500' : ''}>🍳 {room.kitchen_type}</span>
-                                        <span className={waitlist.view_preference && waitlist.view_preference !== 'ไม่ระบุ' && waitlist.view_preference !== room.view_direction ? 'text-red-500' : ''}>🧭 {room.view_direction}</span>
-                                    </div>
-                                    <div className="text-xs font-semibold text-gray-600 mt-3 bg-white p-2 rounded-lg border border-gray-200 inline-flex items-center gap-1.5 w-full">
-                                        📅 {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
-                                    </div>
-                                </div>
-                            )) : (
-                                <div className="p-5 text-center border border-dashed border-gray-300 rounded-xl text-gray-400 text-sm bg-gray-50">
-                                    ไม่มีห้องอื่นที่ว่างในช่วงเวลานี้เลย
+                                );
+                            }) : (
+                                <div className="p-5 text-center border border-dashed border-slate-200 rounded-xl text-slate-400 text-sm bg-slate-50/70">
+                                    ไม่มีห้องอื่นที่ว่างในช่วงเวลานี้
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    <div className="pt-4 border-t border-gray-200">
-                        <h2 className="text-lg font-bold text-orange-500 mb-3 flex items-center gap-2">
-                            <span>⏳</span> ห้องต้องสเปค แต่ห้องอยู่ห้องชั่วคราว
+                    <div className="pt-5 border-t border-slate-200/80">
+                        <h2 className="text-base font-semibold text-amber-800 mb-3 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                            ห้องตรงสเปค (ต้องเข้าพักห้องชั่วคราวก่อน)
                         </h2>
                         <div className="space-y-3">
                             {availableLaterMatches.length > 0 ? availableLaterMatches.map(room => {
                                 const nextAvailDate = getNextAvailableDate(allContracts, room.id, waitlist.start_date);
                                 const { availableFrom } = getRoomAvailability(allContracts, room.id, searchStartDate);
                                 const tempGapInfo = computeGapInfo(new Date(waitlist.start_date), availableFrom);
+                                const isSelected = selectedRoomId === room.id;
 
                                 return (
                                     <div
                                         key={room.id}
-                                        // 🌟 เลือกให้เป็น Main Room และอัปเดตวันสิ้นสุดห้องชั่วคราวให้ตรงกับวันที่ห้องนี้ว่าง
                                         onClick={() => {
                                             if (isMove) {
                                                 handleMoveAllocation(room.id);
                                             } else {
-                                                setSelectedRoomId(room.id); 
-                                                setAssignAs('main'); 
+                                                setSelectedRoomId(room.id);
+                                                setAssignAs('main');
                                                 setTempEndDate(nextAvailDate);
-                                                setActualCheckInDate(nextAvailDate); // เปลี่ยนวันที่ย้ายเป็นวันที่ห้องว่างด้วย
+                                                setActualCheckInDate(nextAvailDate);
                                             }
                                         }}
-                                        className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedRoomId === room.id ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/40 dark:text-white' : 'border-gray-200 bg-white hover:border-orange-200 dark:border-gray-700 dark:bg-neutral-800 dark:hover:border-orange-300 dark:text-gray-300 dark:opacity-60 dark:hover:opacity-100'}`}
+                                        className={`p-4 rounded-xl border cursor-pointer transition-colors ${isSelected ? 'border-[#0A2647] bg-slate-50 ring-2 ring-[#0A2647]/15 dark:border-[#e8d8c3]/40 dark:bg-white/10' : 'border-slate-200/80 bg-white hover:border-slate-300'}`}
                                     >
-                                        <div className="flex justify-between items-center">
-                                            <div className="font-bold text-lg text-gray-900 dark:text-white">ห้อง {room.room_number}</div>
-                                            <div className="flex items-center gap-2">
-                                                <div className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-md font-bold">
+                                        <div className="flex flex-wrap justify-between items-center gap-2">
+                                            <div className="font-semibold text-base text-[#0A2647] tabular-nums">ห้อง {room.room_number}</div>
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200/70 px-2.5 py-0.5 rounded-md font-medium tabular-nums">
                                                     ว่างวันที่ {new Date(nextAvailDate).toLocaleDateString('th-TH')}
                                                 </div>
                                                 {tempGapInfo && (
-                                                    <div className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-md font-bold">
-                                                        ต้องอยู่ห้องชั่วคราว {tempGapInfo.totalDays} วัน (ถึง {tempGapInfo.untilStr})
+                                                    <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200/70 px-2.5 py-0.5 rounded-md font-medium tabular-nums">
+                                                        อยู่ห้องชั่วคราว {tempGapInfo.totalDays} วัน (ถึง {tempGapInfo.untilStr})
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="text-sm text-gray-500 mt-2 flex gap-4">
-                                            <span>🛏️ {room.room_type}</span>
-                                            <span>🍳 {room.kitchen_type}</span>
-                                            <span>🧭 {room.view_direction}</span>
+                                        <div className="text-sm text-slate-600 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                                            <span>{room.room_type}</span>
+                                            <span>{room.kitchen_type}</span>
+                                            <span>{room.view_direction}</span>
                                         </div>
-                                        <div className="text-xs font-semibold text-orange-800 mt-3 bg-orange-50/50 p-2 rounded-lg border border-orange-100 inline-flex items-center gap-1.5 w-full">
-                                            📅 {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
+                                        <div className="text-xs font-medium text-amber-800 mt-2.5 bg-amber-50/50 px-3 py-2 rounded-lg border border-amber-200/60 flex items-center gap-2 tabular-nums">
+                                            <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                                            {getRoomAvailabilityText(allContracts, room.id, searchStartDate)}
                                         </div>
                                     </div>
                                 );
                             }) : (
-                                <div className="p-5 text-center border border-dashed border-gray-300 rounded-xl text-gray-400 text-sm bg-gray-50">
+                                <div className="p-5 text-center border border-dashed border-slate-200 rounded-xl text-slate-400 text-sm bg-slate-50/70">
                                     ไม่มีห้องสำรองที่ตรงสเปค
                                 </div>
                             )}
                         </div>
                     </div>
-
-
                 </div>
 
-                {/* แผงควบคุมด้านขวา (ปรับ UI ใหม่ให้เข้าใจง่ายขึ้น) */}
+                {/* แผงควบคุมด้านขวา */}
                 {!isMove && (
                 <div className="col-span-1">
-                    <div className="bg-white p-5 md:p-6 rounded-2xl border border-gray-200 shadow-sm sticky top-8 max-h-160 overflow-y-auto">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 pb-3 mb-5 sticky top-0 bg-white z-10">
+                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs sticky top-6 max-h-[85vh] overflow-y-auto">
+                        <h3 className="text-base font-semibold text-[#0A2647] border-b border-slate-100 pb-3 mb-4 sticky top-0 bg-white z-10">
                             สรุปการจัดสรรห้อง
                         </h3>
 
                         {!selectedRoomId ? (
-                            <div className="flex flex-col items-center justify-center py-12 text-gray-400 space-y-3">
-                                <span className="text-4xl">👈</span>
-                                <p className="text-sm">โปรดคลิกเลือกห้องพักจากรายการด้านซ้าย</p>
+                            <div className="flex flex-col items-center justify-center py-10 text-slate-400 space-y-2.5 text-center">
+                                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 text-slate-400 flex items-center justify-center">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
+                                </div>
+                                <p className="text-sm text-slate-500">โปรดคลิกเลือกห้องพักจากรายการด้านซ้าย</p>
                             </div>
                         ) : (
-                            <div className="space-y-6">
+                            <div className="space-y-5">
                                 {/* 1. ห้องที่เลือก */}
-                                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100 flex justify-between items-center">
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 flex justify-between items-center">
                                     <div>
-                                        <div className="text-xs text-blue-600 font-bold mb-1 uppercase tracking-wide">ห้องที่เลือก</div>
-                                        <div className="text-3xl font-black text-blue-700">
+                                        <div className="text-xs text-slate-500 font-medium mb-0.5">ห้องที่เลือก</div>
+                                        <div className="text-2xl font-semibold text-[#0A2647] tabular-nums">
                                             {rooms.find(r => r.id === selectedRoomId)?.room_number}
                                         </div>
                                     </div>
-                                    <div className="h-12 w-12 bg-white rounded-full flex items-center justify-center text-xl shadow-sm">
-                                        🔑
+                                    <div className="h-10 w-10 bg-white border border-slate-200/80 rounded-lg flex items-center justify-center text-[#0A2647]">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" /></svg>
                                     </div>
                                 </div>
 
-                                {/* 2. วันที่เข้าพัก (จำเป็นสำหรับทุกคน) */}
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-bold text-gray-800">
-                                        📅 วันที่ต้องการจะย้ายเข้า
+                                {/* 2. วันที่เข้าพัก */}
+                                <div className="space-y-1.5">
+                                    <label className="block text-xs font-medium text-slate-700">
+                                        วันที่ต้องการจะย้ายเข้า
                                     </label>
                                     <input
                                         type="date"
-                                        className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-blue-500 transition-shadow outline-none"
+                                        className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors outline-none"
                                         value={actualCheckInDate}
                                         onChange={(e) => setActualCheckInDate(e.target.value)}
                                         required
                                     />
-                                    <p className="text-[11px] text-gray-500">
-                                        * กำหนดการตามสัญญาคือ {new Date(waitlist.start_date).toLocaleDateString('th-TH')}
+                                    <p className="text-xs text-slate-500 tabular-nums">
+                                        กำหนดการตามสัญญาคือ {new Date(waitlist.start_date).toLocaleDateString('th-TH')}
                                     </p>
                                 </div>
 
-
-
-                                {/* 3. รูปแบบการจัดสรร (Radio Cards) */}
-                                <div className="space-y-3 pt-2">
-                                    <label className="block text-sm font-bold text-gray-800">
-                                        📌 รูปแบบการเข้าพักสำหรับห้องนี้
+                                {/* 3. รูปแบบการจัดสรร */}
+                                <div className="space-y-2.5 pt-1">
+                                    <label className="block text-xs font-medium text-slate-700">
+                                        รูปแบบการเข้าพักสำหรับห้องนี้
                                     </label>
-                                    <div className="grid grid-cols-1 gap-3">
+                                    <div className="grid grid-cols-1 gap-2.5">
                                         {/* Card: ห้องหลัก */}
-                                        <label className={`relative flex cursor-pointer rounded-xl border p-4 shadow-sm focus:outline-none transition-all ${assignAs === 'main'
-                                            ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 dark:bg-blue-900/40 dark:border-blue-400 dark:text-white'
-                                            : 'border-gray-200 hover:bg-gray-50 hover:border-gray-300 dark:border-gray-700 dark:hover:bg-neutral-800'
+                                        <label className={`relative flex cursor-pointer rounded-xl border p-3.5 focus:outline-none transition-colors ${assignAs === 'main'
+                                            ? 'bg-slate-50 border-[#0A2647] ring-1 ring-[#0A2647]'
+                                            : 'border-slate-200 hover:bg-slate-50/70 hover:border-slate-300'
                                             }`}>
                                             <input
                                                 type="radio"
@@ -794,16 +772,16 @@ export default function AllocateRoomPage() {
                                             />
                                             <span className="flex flex-1">
                                                 <span className="flex flex-col">
-                                                    <span className="block text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                                        🏠 ให้เป็น "ห้องหลัก"
+                                                    <span className="block text-sm font-semibold text-slate-900">
+                                                        ให้เป็น &ldquo;ห้องหลัก&rdquo;
                                                     </span>
-                                                    <span className="mt-1 flex items-center text-xs text-gray-500 leading-relaxed">
+                                                    <span className="mt-0.5 text-xs text-slate-500 leading-relaxed">
                                                         ลูกค้าจะอยู่ห้องนี้เป็นหลัก ยาวไปจนจบสัญญาเช่า
                                                     </span>
                                                 </span>
                                             </span>
                                             {assignAs === 'main' && (
-                                                <svg className="h-5 w-5 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+                                                <svg className="h-5 w-5 text-[#0A2647] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clipRule="evenodd" />
                                                 </svg>
                                             )}
@@ -811,9 +789,9 @@ export default function AllocateRoomPage() {
 
                                         {/* Card: ห้องชั่วคราว */}
                                         {!tempContractId && (
-                                            <label className={`relative flex cursor-pointer rounded-xl border p-4 shadow-sm focus:outline-none transition-all ${assignAs === 'temp'
-                                                ? 'bg-purple-50 border-purple-500 ring-1 ring-purple-500 dark:bg-purple-900/40 dark:border-purple-400 dark:text-white'
-                                                : 'border-gray-200 hover:bg-gray-50 hover:border-gray-300 dark:border-gray-700 dark:hover:bg-neutral-800'
+                                            <label className={`relative flex cursor-pointer rounded-xl border p-3.5 focus:outline-none transition-colors ${assignAs === 'temp'
+                                                ? 'bg-amber-50/70 border-amber-500 ring-1 ring-amber-500'
+                                                : 'border-slate-200 hover:bg-slate-50/70 hover:border-slate-300'
                                                 }`}>
                                                 <input
                                                     type="radio"
@@ -825,16 +803,16 @@ export default function AllocateRoomPage() {
                                                 />
                                                 <span className="flex flex-1">
                                                     <span className="flex flex-col">
-                                                        <span className="block text-sm font-bold text-purple-900 flex items-center gap-2">
-                                                            🧳 ให้เป็น "ห้องพักชั่วคราว"
+                                                        <span className="block text-sm font-semibold text-slate-900">
+                                                            ให้เป็น &ldquo;ห้องพักชั่วคราว&rdquo;
                                                         </span>
-                                                        <span className="mt-1 flex items-center text-xs text-purple-700/70 leading-relaxed">
+                                                        <span className="mt-0.5 text-xs text-slate-500 leading-relaxed">
                                                             ให้เข้าพักชั่วคราวก่อน แล้วค่อยทำเรื่องย้ายห้องภายหลัง
                                                         </span>
                                                     </span>
                                                 </span>
                                                 {assignAs === 'temp' && (
-                                                    <svg className="h-5 w-5 text-purple-600" viewBox="0 0 20 20" fill="currentColor">
+                                                    <svg className="h-5 w-5 text-amber-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clipRule="evenodd" />
                                                     </svg>
                                                 )}
@@ -843,59 +821,60 @@ export default function AllocateRoomPage() {
                                     </div>
                                 </div>
 
-                                {/* 4. Timeline ห้องชั่วคราว (แสดงเฉพาะตอนเลือก Temp) */}
+                                {/* 4. Timeline ห้องชั่วคราว */}
                                 {assignAs === 'temp' && !tempContractId && (
-                                    <div className="bg-purple-100/50 p-4 rounded-xl border border-purple-200 animate-in fade-in slide-in-from-top-2 duration-200">
-                                        <label className="block text-sm font-bold text-purple-800 mb-2">
-                                            🛫 วันที่คาดว่าจะต้องย้ายออก
+                                    <div className="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 space-y-2.5">
+                                        <label className="block text-xs font-medium text-amber-900">
+                                            วันที่คาดว่าจะต้องย้ายออก
                                         </label>
                                         <input
                                             type="date"
-                                            className="w-full border border-purple-300 rounded-xl p-3 text-sm text-purple-900 bg-white focus:ring-2 focus:ring-purple-500 transition-shadow outline-none"
+                                            className="w-full border border-amber-200 rounded-lg px-3 py-2 text-sm text-slate-900 bg-white focus:ring-2 focus:ring-amber-500/25 outline-none"
                                             value={tempEndDate}
                                             onChange={(e) => setTempEndDate(e.target.value)}
                                             required
                                         />
-                                        <div className="mt-3 flex gap-2 items-start text-[11px] text-purple-700 bg-purple-100 p-2.5 rounded-lg">
-                                            <span className="text-sm">💡</span>
-                                            <p className="leading-relaxed">
-                                                ระบบได้ตั้งค่าแนะนำให้ย้ายออกหลังจากเริ่มสัญญา 2 เดือน คุณสามารถปรับเปลี่ยนได้ตามความเหมาะสม
-                                            </p>
-                                        </div>
+                                        <p className="text-xs text-amber-800 leading-relaxed">
+                                            ระบบตั้งค่าแนะนำให้ย้ายออกหลังจากเริ่มสัญญา 2 เดือน สามารถปรับเปลี่ยนได้ตามความเหมาะสม
+                                        </p>
                                     </div>
                                 )}
 
                                 {/* Warning Messages */}
                                 {assignAs === 'main' && isSelectedRoomLate && (
-                                    <div className="bg-orange-50 border border-orange-200 p-4 rounded-xl text-orange-800 flex gap-3">
-                                        <span className="text-xl">⚠️</span>
+                                    <div className="bg-amber-50 border border-amber-200/80 p-3.5 rounded-xl text-amber-900 flex gap-2.5">
+                                        <svg className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                        </svg>
                                         <div>
-                                            <div className="font-bold text-sm">ต้องจัดหาห้องชั่วคราวเพิ่ม!</div>
-                                            <div className="text-xs mt-1 opacity-90">ห้องนี้ยังไม่ว่างในวันเข้าพัก โปรดอัปเดต "ห้องชั่วคราว" ในภายหลัง</div>
+                                            <div className="font-semibold text-xs">ต้องจัดหาห้องชั่วคราวเพิ่ม</div>
+                                            <div className="text-xs text-amber-800 mt-0.5">ห้องนี้ยังไม่ว่างในวันเข้าพัก โปรดอัปเดต &ldquo;ห้องชั่วคราว&rdquo; ในภายหลัง</div>
                                         </div>
                                     </div>
                                 )}
 
                                 {assignAs === 'main' && isSelectedRoomExpireEarly && (
-                                    <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl text-yellow-800 flex gap-3">
-                                        <span className="text-xl">⚠️</span>
+                                    <div className="bg-amber-50 border border-amber-200/80 p-3.5 rounded-xl text-amber-900 flex gap-2.5">
+                                        <svg className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                        </svg>
                                         <div>
-                                            <div className="font-bold text-sm">ระวัง! ห้องนี้ว่างไม่จบสัญญา</div>
-                                            <div className="text-xs mt-1 opacity-90">ว่างถึงแค่วันที่ {expireDateStr} อย่าลืมทำเรื่องย้ายห้องในภายหลัง</div>
+                                            <div className="font-semibold text-xs">ห้องนี้ว่างไม่จบสัญญา</div>
+                                            <div className="text-xs text-amber-800 mt-0.5 tabular-nums">ว่างถึงแค่วันที่ {expireDateStr} อย่าลืมทำเรื่องย้ายห้องในภายหลัง</div>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* 5. ปุ่ม Action */}
-                                <div className="pt-4 mt-4 border-t border-gray-100 space-y-3">
+                                <div className="pt-3 border-t border-slate-100 space-y-2.5">
                                     <button
                                         onClick={handleAllocate}
                                         disabled={isSubmitting || (assignAs === 'temp' && !tempEndDate)}
-                                        className="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-blue-300 text-white py-3.5 rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg disabled:shadow-none flex justify-center items-center gap-2"
+                                        className="w-full bg-[#0A2647] hover:bg-[#133863] disabled:bg-slate-300 text-white py-2.5 rounded-lg font-medium text-sm transition-colors flex justify-center items-center gap-2 cursor-pointer"
                                     >
                                         {isSubmitting ? (
                                             <>
-                                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                                 </svg>
@@ -907,7 +886,7 @@ export default function AllocateRoomPage() {
                                     </button>
                                     <button
                                         onClick={() => router.push('/')}
-                                        className="w-full text-gray-500 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 py-3 rounded-xl text-sm font-bold transition-colors dark:hover:text-white"
+                                        className="w-full text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer"
                                     >
                                         ยกเลิก
                                     </button>
@@ -921,50 +900,58 @@ export default function AllocateRoomPage() {
 
             {/* Modal สำหรับแก้ไขการจัดสรรชั่วคราว */}
             {isEditingTempModal && tempContractId && (
-                <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">แก้ไขการจัดสรรชั่วคราวที่มีอยู่</h2>
-                            <button onClick={closeTempEditModal} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+                <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-lg border border-slate-200">
+                        <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center bg-slate-50/70">
+                            <h2 className="text-base font-semibold text-[#0A2647]">แก้ไขการจัดสรรชั่วคราวที่มีอยู่</h2>
+                            <button
+                                onClick={closeTempEditModal}
+                                aria-label="ปิดหน้าต่าง"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
 
                         <div className="p-6 space-y-4">
-                            <div className="bg-amber-50 p-3 rounded-lg border border-amber-200 space-y-2">
+                            <div className="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/70 space-y-2">
                                 <div>
-                                    <p className="text-xs text-amber-700 font-bold">ห้องชั่วคราว</p>
-                                    <p className="text-sm text-amber-900 font-bold mt-0.5">ห้อง {rooms.find(r => r.id === allContracts.find(c => c.id === tempContractId)?.temp_room_id)?.room_number || 'ไม่พบข้อมูล'}</p>
+                                    <p className="text-xs text-amber-800 font-medium">ห้องชั่วคราว</p>
+                                    <p className="text-sm text-slate-900 font-semibold mt-0.5 tabular-nums">ห้อง {rooms.find(r => r.id === allContracts.find(c => c.id === tempContractId)?.temp_room_id)?.room_number || 'ไม่พบข้อมูล'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-amber-700 font-bold">Contract ID</p>
-                                    <p className="text-sm text-amber-900 font-mono mt-0.5">{tempContractId}</p>
+                                    <p className="text-xs text-amber-800 font-medium">Contract ID</p>
+                                    <p className="text-xs text-slate-600 font-mono mt-0.5">{tempContractId}</p>
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-bold text-gray-800 mb-2">📅 วันที่เริ่ม (Temp Start)</label>
+                                <label className="block text-xs font-medium text-slate-700 mb-1.5">วันที่เริ่ม (Temp Start)</label>
                                 <input
                                     type="date"
-                                    className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-amber-500 outline-none transition-all"
+                                    className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-[#0A2647]/25 outline-none transition-colors"
                                     value={tempStartDate}
                                     onChange={(e) => setTempStartDate(e.target.value)}
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-bold text-gray-800 mb-2">📅 วันที่สิ้นสุด (Temp End)</label>
+                                <label className="block text-xs font-medium text-slate-700 mb-1.5">วันที่สิ้นสุด (Temp End)</label>
                                 <input
                                     type="date"
-                                    className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 dark:text-white bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-amber-500 outline-none transition-all"
+                                    className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-[#0A2647]/25 outline-none transition-colors"
                                     value={tempEndDate}
                                     onChange={(e) => setTempEndDate(e.target.value)}
                                 />
                             </div>
                         </div>
 
-                        <div className="px-6 py-4 border-t border-gray-200 flex gap-3">
+                        <div className="px-6 py-4 border-t border-slate-200/80 flex gap-3 bg-slate-50/70">
                             <button
                                 onClick={closeTempEditModal}
-                                className="flex-1 px-4 py-2.5 text-sm font-bold text-gray-600 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                                className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                             >
                                 ยกเลิก
                             </button>
@@ -984,7 +971,7 @@ export default function AllocateRoomPage() {
                                     setIsSubmitting(false);
                                 }}
                                 disabled={isSubmitting}
-                                className="flex-1 px-4 py-2.5 text-sm font-bold text-white bg-amber-600 rounded-xl hover:bg-amber-700 disabled:bg-amber-300 transition-colors"
+                                className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-[#0A2647] rounded-lg hover:bg-[#133863] disabled:bg-slate-300 transition-colors cursor-pointer"
                             >
                                 {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
                             </button>

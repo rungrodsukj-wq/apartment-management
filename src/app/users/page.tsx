@@ -85,9 +85,13 @@ export default function UsersManagementPage() {
   if (!profile || !canManageUsers(profile.role)) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="text-red-500 text-5xl mb-4">⚠️</div>
-        <h2 className="text-2xl font-bold text-[#0A2647] mb-2">ไม่มีสิทธิ์เข้าถึง</h2>
-        <p className="text-slate-500">เฉพาะผู้ดูแลระบบหรือเจ้าของหอพักเท่านั้นที่สามารถจัดการข้อมูลผู้ใช้ได้</p>
+        <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200/70 text-red-600 flex items-center justify-center mb-4">
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+          </svg>
+        </div>
+        <h2 className="text-xl font-semibold text-[#0A2647] mb-1.5">ไม่มีสิทธิ์เข้าถึง</h2>
+        <p className="text-sm text-slate-500 max-w-md">เฉพาะผู้ดูแลระบบหรือเจ้าของหอพักเท่านั้นที่สามารถจัดการข้อมูลผู้ใช้ได้</p>
       </div>
     );
   }
@@ -198,45 +202,58 @@ export default function UsersManagementPage() {
     }
   };
 
+  const pendingCount = users.filter((u) => u.status === 'pending').length;
+
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8">
+    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#0A2647]">จัดการสิทธิ์และผู้ใช้งาน</h1>
-          <p className="text-slate-500 mt-1">อนุมัติผู้ใช้งานใหม่ กำหนดบทบาท และสิทธิ์การเข้าถึงแต่ละหน้า</p>
+          <h1 className="text-2xl font-semibold text-[#0A2647] tracking-tight">จัดการสิทธิ์และผู้ใช้งาน</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            อนุมัติผู้ใช้งานใหม่ กำหนดบทบาท และสิทธิ์การเข้าถึงแต่ละหน้า
+            {!loading && (
+              <span className="ml-2 text-slate-400 tabular-nums">
+                · ทั้งหมด {users.length} บัญชี{pendingCount > 0 ? ` (รออนุมัติ ${pendingCount})` : ''}
+              </span>
+            )}
+          </p>
         </div>
         <button
           onClick={fetchUsers}
-          className="self-start px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold rounded-2xl shadow-sm hover:bg-slate-50 active:bg-slate-100 transition-all flex items-center gap-2 cursor-pointer"
+          disabled={loading}
+          className="self-start sm:self-auto px-3.5 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
         >
-          🔄 Refresh
+          <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          รีเฟรช
         </button>
       </div>
 
       {loading ? (
         <div className="min-h-[40vh] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-2 border-[#0A2647]/20 border-t-[#0A2647] rounded-full animate-spin" aria-label="กำลังโหลด"></div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* List Section */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold text-sm">
-                      <th className="py-4 px-6">ผู้ใช้งาน</th>
-                      <th className="py-4 px-6">บทบาท</th>
-                      <th className="py-4 px-6">สถานะ</th>
-                      <th className="py-4 px-6 text-right">การจัดการ</th>
+                    <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-medium text-xs">
+                      <th className="py-3.5 px-5">ผู้ใช้งาน</th>
+                      <th className="py-3.5 px-5">บทบาท</th>
+                      <th className="py-3.5 px-5">สถานะ</th>
+                      <th className="py-3.5 px-5 text-right">การจัดการ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-slate-100">
                     {users.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-slate-400">
+                        <td colSpan={4} className="py-12 text-center text-sm text-slate-400">
                           ไม่พบข้อมูลผู้ใช้งานในระบบ
                         </td>
                       </tr>
@@ -247,28 +264,34 @@ export default function UsersManagementPage() {
                         const isPending = user.status === 'pending';
                         const avatarChar = (user.user_name || 'U').charAt(0).toUpperCase();
                         const isStaff = user.role === 'staff';
+                        const isSelected = selectedStaff?.id === user.id;
 
                         return (
-                          <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="py-4 px-6">
+                          <tr
+                            key={user.id}
+                            className={`transition-colors duration-150 ${
+                              isSelected ? 'bg-slate-50/90' : 'hover:bg-slate-50/60'
+                            }`}
+                          >
+                            <td className="py-3.5 px-5">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                                <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200/70 text-[#0A2647] flex items-center justify-center text-sm font-semibold shrink-0">
                                   {avatarChar}
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-semibold text-slate-800 truncate flex items-center gap-1.5">
-                                    {user.user_name}
+                                  <div className="text-sm font-medium text-slate-800 truncate flex items-center gap-2">
+                                    <span className="truncate">{user.user_name}</span>
                                     {isSelf && (
-                                      <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">
-                                        ตัวคุณ
+                                      <span className="text-xs bg-slate-100 text-slate-600 border border-slate-200/80 px-2 py-0.5 rounded-md font-medium shrink-0">
+                                        คุณ
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-xs text-slate-400 truncate">{user.email}</div>
+                                  <div className="text-xs text-slate-400 truncate mt-0.5">{user.email}</div>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-4 px-6">
+                            <td className="py-3.5 px-5">
                               {isSelf || (profile.role === 'owner' && isUserAdmin) ? (
                                 <span className="text-sm text-slate-700 font-medium">{roleLabels[user.role]}</span>
                               ) : (
@@ -276,7 +299,7 @@ export default function UsersManagementPage() {
                                   value={user.role}
                                   onChange={(e) => handleUpdateRole(user.id, e.target.value as UserRole)}
                                   disabled={actionLoading === user.id}
-                                  className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F81FF]"
+                                  className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 disabled:opacity-50"
                                 >
                                   <option value="owner">{roleLabels.owner}</option>
                                   <option value="staff">{roleLabels.staff}</option>
@@ -284,31 +307,44 @@ export default function UsersManagementPage() {
                                 </select>
                               )}
                             </td>
-                            <td className="py-4 px-6">
+                            <td className="py-3.5 px-5">
                               <span
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${
                                   user.status === 'active'
-                                    ? 'bg-green-50 text-green-700 border border-green-100'
+                                    ? 'bg-emerald-50/70 text-emerald-700 border-emerald-200/70'
                                     : user.status === 'pending'
-                                    ? 'bg-amber-50 text-amber-700 border border-amber-100 animate-pulse'
-                                    : 'bg-red-50 text-red-700 border border-red-100'
+                                    ? 'bg-amber-50/80 text-amber-700 border-amber-200/70'
+                                    : 'bg-red-50/70 text-red-700 border-red-200/70'
                                 }`}
                               >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    user.status === 'active'
+                                      ? 'bg-emerald-500'
+                                      : user.status === 'pending'
+                                      ? 'bg-amber-500'
+                                      : 'bg-red-500'
+                                  }`}
+                                  aria-hidden="true"
+                                />
                                 {statusLabels[user.status]}
                               </span>
                             </td>
-                            <td className="py-4 px-6 text-right">
+                            <td className="py-3.5 px-5 text-right">
                               <div className="flex items-center justify-end gap-2">
                                 {isStaff && (
                                   <button
                                     onClick={() => setSelectedStaff(user)}
-                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                                      selectedStaff?.id === user.id
-                                        ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
-                                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30 ${
+                                      isSelected
+                                        ? 'bg-[#0A2647] border-[#0A2647] text-white'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                     }`}
                                   >
-                                    ⚙️ จัดการสิทธิ์หน้า
+                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+                                    </svg>
+                                    สิทธิ์หน้า
                                   </button>
                                 )}
 
@@ -318,15 +354,15 @@ export default function UsersManagementPage() {
                                       <button
                                         onClick={() => handleUpdateStatus(user.id, 'active')}
                                         disabled={actionLoading === user.id}
-                                        className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-sm hover:shadow active:scale-95 transition-all cursor-pointer"
+                                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg transition-colors duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
                                       >
-                                        Approve
+                                        อนุมัติ
                                       </button>
                                     ) : user.status === 'active' ? (
                                       <button
                                         onClick={() => handleUpdateStatus(user.id, 'disabled')}
                                         disabled={actionLoading === user.id}
-                                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                                        className="px-3 py-1.5 bg-white border border-red-200 hover:bg-red-50 text-red-600 text-xs font-medium rounded-lg transition-colors duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
                                       >
                                         ระงับการใช้งาน
                                       </button>
@@ -334,7 +370,7 @@ export default function UsersManagementPage() {
                                       <button
                                         onClick={() => handleUpdateStatus(user.id, 'active')}
                                         disabled={actionLoading === user.id}
-                                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer"
+                                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition-colors duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
                                       >
                                         เปิดใช้งานใหม่
                                       </button>
@@ -356,95 +392,100 @@ export default function UsersManagementPage() {
           {/* Granular Permission Panel (for Selected Staff) */}
           <div className="lg:col-span-1">
             {selectedStaff ? (
-              <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-6 sticky top-6">
-                <div>
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-lg text-[#0A2647]">สิทธิ์การเข้าถึงเมนู</h3>
-                    <button
-                      onClick={() => setSelectedStaff(null)}
-                      className="text-slate-400 hover:text-slate-600 text-sm"
-                    >
-                      ปิด ✕
-                    </button>
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4 sticky top-6">
+                <div className="flex justify-between items-start gap-3 pb-3 border-b border-slate-100">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-base text-[#0A2647]">สิทธิ์การเข้าถึงเมนู</h3>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      พนักงาน: <span className="font-medium text-slate-700">{selectedStaff.user_name}</span>
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">
-                    กำหนดหน้าเว็บที่ <span className="font-bold text-slate-600">{selectedStaff.user_name}</span> สามารถเปิดดูและใช้งานได้
-                  </p>
+                  <button
+                    onClick={() => setSelectedStaff(null)}
+                    aria-label="ปิดแผงกำหนดสิทธิ์"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                  </button>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {pageList.map((page) => {
                     const canView = hasPagePermission(selectedStaff.page_permissions || [], page.key, 'view');
                     const canEdit = hasPagePermission(selectedStaff.page_permissions || [], page.key, 'edit');
+                    const canDelete = hasPagePermission(selectedStaff.page_permissions || [], page.key, 'delete');
+
                     return (
                       <div
                         key={page.key}
-                        className={`rounded-2xl border px-4 py-3 transition-all ${
+                        className={`rounded-xl border px-3.5 py-3 transition-colors duration-150 ${
                           canView
-                            ? 'bg-indigo-50/50 border-indigo-200'
-                            : 'bg-slate-50 border-slate-200'
+                            ? 'bg-slate-50/80 border-slate-200'
+                            : 'bg-white border-slate-200/70'
                         }`}
                       >
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <div className="text-sm font-semibold text-slate-800">{page.name}</div>
-                            <div className="text-[11px] text-slate-500 mt-1">{canEdit ? 'แก้ไขได้และดูได้' : canView ? 'ดูได้อย่างเดียว' : 'ยังไม่ได้รับสิทธิ์'}</div>
-                          </div>
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <span className="text-sm font-medium text-slate-800">{page.name}</span>
+                          <span className="text-xs text-slate-400">
+                            {canEdit ? 'แก้ไขและดูได้' : canView ? 'ดูอย่างเดียว' : 'ไม่มีสิทธิ์'}
+                          </span>
+                        </div>
 
-                          <div className="flex items-center gap-3">
-                            <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm cursor-pointer hover:border-slate-300">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 cursor-pointer hover:border-slate-300 transition-colors">
+                            <input
+                              type="checkbox"
+                              checked={canView}
+                              onChange={() =>
+                                handleTogglePermission(
+                                  selectedStaff.id,
+                                  page.key,
+                                  'view',
+                                  selectedStaff.page_permissions || []
+                                )
+                              }
+                              className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0A2647]"
+                            />
+                            ดูได้
+                          </label>
+
+                          <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 cursor-pointer hover:border-slate-300 transition-colors">
+                            <input
+                              type="checkbox"
+                              checked={canEdit}
+                              onChange={() =>
+                                handleTogglePermission(
+                                  selectedStaff.id,
+                                  page.key,
+                                  'edit',
+                                  selectedStaff.page_permissions || []
+                                )
+                              }
+                              className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0A2647]"
+                            />
+                            แก้ไขได้
+                          </label>
+
+                          {(page.key === 'waitlists' || page.key === 'bookings') && (
+                            <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 cursor-pointer hover:border-slate-300 transition-colors">
                               <input
                                 type="checkbox"
-                                checked={canView}
+                                checked={canDelete}
                                 onChange={() =>
                                   handleTogglePermission(
                                     selectedStaff.id,
                                     page.key,
-                                    'view',
+                                    'delete',
                                     selectedStaff.page_permissions || []
                                   )
                                 }
-                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
+                                className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0A2647]"
                               />
-                              ดูได้
+                              ลบได้
                             </label>
-
-                            <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm cursor-pointer hover:border-slate-300">
-                              <input
-                                type="checkbox"
-                                checked={canEdit}
-                                onChange={() =>
-                                  handleTogglePermission(
-                                    selectedStaff.id,
-                                    page.key,
-                                    'edit',
-                                    selectedStaff.page_permissions || []
-                                  )
-                                }
-                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
-                              />
-                              แก้ไขได้
-                            </label>
-                            
-                              {(page.key === 'waitlists' || page.key === 'bookings') && (
-                                <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm cursor-pointer hover:border-slate-300">
-                                  <input
-                                    type="checkbox"
-                                    checked={hasPagePermission(selectedStaff.page_permissions || [], page.key, 'delete')}
-                                    onChange={() =>
-                                      handleTogglePermission(
-                                        selectedStaff.id,
-                                        page.key,
-                                        'delete',
-                                        selectedStaff.page_permissions || []
-                                      )
-                                    }
-                                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
-                                  />
-                                  ลบได้
-                                </label>
-                              )}
-                          </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -452,9 +493,16 @@ export default function UsersManagementPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-50 rounded-3xl border border-dashed border-slate-200 p-8 text-center text-slate-400 sticky top-6">
-                <span className="text-4xl block mb-3">⚙️</span>
-                เลือกพนักงาน (Staff) ในตารางเพื่อตั้งค่าสิทธิ์การเข้าใช้งานแต่ละหน้าเว็บ
+              <div className="bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 p-8 text-center sticky top-6">
+                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+                  </svg>
+                </div>
+                <p className="text-sm font-medium text-slate-700">ยังไม่ได้เลือกพนักงาน</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  กดปุ่ม &ldquo;สิทธิ์หน้า&rdquo; ในตารางเพื่อกำหนดสิทธิ์เข้าถึงแต่ละหน้า
+                </p>
               </div>
             )}
           </div>

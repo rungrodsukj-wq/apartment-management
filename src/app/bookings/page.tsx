@@ -498,6 +498,87 @@ export default function BookingsPage() {
         setIsDeleteModalOpen(true);
     };
 
+    const ensureWaitlistForUnassignedContract = async ({
+        tenantName,
+        waitlistId,
+        contractData,
+        originalRoom,
+        specialRequest,
+        allocationNote,
+    }: {
+        tenantName: string;
+        waitlistId?: string | null;
+        contractData?: any;
+        originalRoom?: any;
+        specialRequest: string;
+        allocationNote: string;
+    }) => {
+        let existingWaitlistId: string | null = null;
+
+        if (waitlistId) {
+            const { data: byId, error: byIdErr } = await supabase
+                .from('waitlists')
+                .select('id')
+                .eq('id', waitlistId)
+                .limit(1);
+            if (byIdErr) {
+                console.warn('Waitlist lookup by id failed:', byIdErr.message);
+            } else if (byId && byId.length > 0) {
+                existingWaitlistId = byId[0].id;
+            }
+        }
+
+        if (!existingWaitlistId && tenantName) {
+            const { data: byName, error: byNameErr } = await supabase
+                .from('waitlists')
+                .select('id')
+                .eq('name', tenantName)
+                .order('created_at', { ascending: false })
+                .limit(1);
+            if (byNameErr) {
+                console.warn('Waitlist lookup by name failed:', byNameErr.message);
+            } else if (byName && byName.length > 0) {
+                existingWaitlistId = byName[0].id;
+            }
+        }
+
+        if (existingWaitlistId) {
+            const { error: updateErr } = await supabase
+                .from('waitlists')
+                .update({ status: 'รอเลือกห้องให้' })
+                .eq('id', existingWaitlistId);
+            if (updateErr) {
+                console.error('Waitlist Update Error:', updateErr);
+                alert('ไม่สามารถอัปเดตสถานะ Waitlist ได้: ' + updateErr.message);
+            }
+            return;
+        }
+
+        const todayStr = formatDateInput(new Date());
+        const { error: insertErr } = await supabase
+            .from('waitlists')
+            .insert([
+                {
+                    name: tenantName,
+                    status: 'รอเลือกห้องให้',
+                    room_type: originalRoom?.room_type || 'ไม่ระบุ',
+                    kitchen_type: originalRoom?.kitchen_type || 'ไม่ระบุ',
+                    view_preference: originalRoom?.view_direction || 'ไม่ระบุ',
+                    start_date: contractData?.contract_start_date || todayStr,
+                    end_date: contractData?.contract_end_date || todayStr,
+                    bed_size: contractData?.bed_size || 'ไม่ระบุ',
+                    special_request: specialRequest,
+                    preferred_floors: [],
+                    allocation_note: allocationNote,
+                }
+            ]);
+
+        if (insertErr) {
+            console.error('Waitlist Insert Error:', insertErr);
+            alert('ไม่สามารถสร้าง Waitlist อัตโนมัติได้: ' + insertErr.message);
+        }
+    };
+
     const handleDeleteContract = async () => {
         if (!deleteContractId) return;
         if (!profile || !canDeletePage(profile, 'bookings')) {
@@ -510,45 +591,15 @@ export default function BookingsPage() {
             // -----------------------------------------------------------
             // 🌟 1. จัดการระบบ Waitlist (ตรวจสอบก่อนว่ามีชื่ออยู่แล้วหรือไม่)
             // -----------------------------------------------------------
-            const { data: existingWaitlist } = await supabase
-                .from('waitlists')
-                .select('id')
-                .eq('name', deleteTenantName)
-                .maybeSingle();
-
-            if (existingWaitlist) {
-                // ✅ กรณีที่ 1: ถ้ามี Waitlist เดิมอยู่แล้ว -> อัปเดตสถานะเป็น "รอเลือกห้องให้"
-                await supabase
-                    .from('waitlists')
-                    .update({ status: 'รอเลือกห้องให้' })
-                    .eq('id', existingWaitlist.id);
-            } else {
-                // 🆕 กรณีที่ 2: ถ้าไม่มี Waitlist (Walk-in) -> สร้างใหม่จากข้อมูลห้องเดิม
-                const currentRoom = rooms.find(r => r.id === deleteContractData?.main_room_id);
-
-                const { error: insertErr } = await supabase
-                    .from('waitlists')
-                    .insert([
-                        {
-                            name: deleteTenantName,
-                            status: 'รอเลือกห้องให้',
-                            room_type: currentRoom?.room_type || 'ไม่ระบุ',
-                            kitchen_type: currentRoom?.kitchen_type || 'ไม่ระบุ',
-                            view_preference: currentRoom?.view_direction || 'ไม่ระบุ',
-                            start_date: deleteContractData?.contract_start_date || new Date().toISOString().split('T')[0],
-                            end_date: deleteContractData?.contract_end_date || new Date().toISOString().split('T')[0],
-                            bed_size: 'ไม่ระบุ',
-                            special_request: 'ย้ายมาจากสัญญาเก่าที่ถูกลบ',
-                            preferred_floors: [],
-                            allocation_note: `สร้างอัตโนมัติเนื่องจากลบสัญญา (ห้องเดิม: ${currentRoom?.room_number || '-'})`
-                        }
-                    ]);
-
-                if (insertErr) {
-                    console.error("Waitlist Insert Error:", insertErr);
-                    alert("ไม่สามารถสร้าง Waitlist อัตโนมัติได้: " + insertErr.message);
-                }
-            }
+            const currentRoom = rooms.find(r => r.id === deleteContractData?.main_room_id);
+            await ensureWaitlistForUnassignedContract({
+                tenantName: deleteTenantName,
+                waitlistId: deleteContractData?.waitlist_id,
+                contractData: deleteContractData,
+                originalRoom: currentRoom,
+                specialRequest: 'ย้ายมาจากสัญญาเก่าที่ถูกลบ',
+                allocationNote: `สร้างอัตโนมัติเนื่องจากลบสัญญา (ห้องเดิม: ${currentRoom?.room_number || '-'})`,
+            });
             // -----------------------------------------------------------
 
             // 2. ลบข้อมูลสัญญาตามขั้นตอนเดิม
@@ -590,18 +641,12 @@ export default function BookingsPage() {
     };
 
     const handleRenewContract = (oldContract: any) => {
-        const today = (() => {
-            const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        })();
+        const today = formatDateInput(new Date());
         const isOldContractExpired = oldContract.contract_end_date < today;
 
-        const newStartDate = new Date(oldContract.contract_end_date);
-        newStartDate.setDate(newStartDate.getDate() + 1);
-        const newStartDateStr = newStartDate.toISOString().split('T')[0];
+        const newStartDateStr = oldContract.contract_end_date
+            ? addDays(oldContract.contract_end_date, 1)
+            : today;
 
         const newEndDateStr = addDays(addYears(newStartDateStr, 1), -1);
         const newStatus = isOldContractExpired ? 'active' : 'upcoming';
@@ -619,6 +664,7 @@ export default function BookingsPage() {
             temp_start_date: '',
             temp_end_date: '',
             status: newStatus,
+            monthly_rent: oldContract.monthly_rent ?? '',
             parent_contract_id: oldContract.id,
             bed_size: oldContract.bed_size || '3.5 ฟุต',
         });
@@ -722,8 +768,13 @@ export default function BookingsPage() {
     const handleEditMainEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newDate = e.target.value;
         if (!editForm) return;
+        const shouldSyncMoveStart = Boolean(editForm.move_to_room_id || editForm.move_start_date);
         if (!newDate) {
-            setEditForm({ ...editForm, main_end_date: '', move_start_date: '' });
+            setEditForm({
+                ...editForm,
+                main_end_date: '',
+                ...(shouldSyncMoveStart ? { move_start_date: '' } : {}),
+            });
             return;
         }
         let clamped = newDate;
@@ -733,7 +784,7 @@ export default function BookingsPage() {
         setEditForm({
             ...editForm,
             main_end_date: clamped,
-            move_start_date: clamped,
+            ...(shouldSyncMoveStart ? { move_start_date: clamped } : {}),
         });
     };
 
@@ -957,38 +1008,16 @@ export default function BookingsPage() {
             // 🌟 แก้ไขโค้ดส่วนนี้ใน handleSaveEdit: จัดการ Waitlist อัตโนมัติ
             // -----------------------------------------------------------
             if (!updatePayload.main_room_id) {
-                // 1. ตรวจสอบก่อนว่าผู้เช่าคนนี้มีข้อมูลใน waitlists อยู่แล้วหรือไม่
-                const { data: existingWaitlist } = await supabase
-                    .from('waitlists')
-                    .select('id')
-                    .eq('name', editForm.tenant_name)
-                    .maybeSingle();
-
-                if (existingWaitlist) {
-                    // ✅ กรณีที่ 1: ถ้ามี Waitlist เดิมอยู่แล้ว -> อัปเดตสถานะเป็น "รอเลือกห้องให้"
-                    await supabase
-                        .from('waitlists')
-                        .update({ status: 'รอเลือกห้องให้' })
-                        .eq('id', existingWaitlist.id);
-                } else {
-                    // 🆕 กรณีที่ 2: ถ้าไม่มี Waitlist (พวก Walk-in) -> ค้นหาข้อมูลห้องเดิมก่อนกดลบ เพื่อเอาความต้องการไปสร้าง Waitlist
-                    const oldContract = contracts.find(c => c.id === editForm.id);
-                    const originalRoom = rooms.find(r => r.id === oldContract?.main_room_id);
-
-                    await supabase
-                        .from('waitlists')
-                        .insert([
-                            {
-                                name: editForm.tenant_name,
-                                status: 'รอเลือกห้องให้',
-                                room_type: originalRoom?.room_type || 'ไม่ระบุ',
-                                kitchen_type: originalRoom?.kitchen_type || 'ไม่ระบุ',
-                                view_preference: originalRoom?.view_direction || 'ไม่ระบุ',
-                                contract_id: editForm.id, // ผูก ID สัญญาไว้ด้วยเลยกันพลาด
-                                note: `สร้างอัตโนมัติเนื่องจากถูกลบห้องหลักออก (ห้องเดิม: ${originalRoom?.room_number || '-'})`
-                            }
-                        ]);
-                }
+                const oldContract = contracts.find(c => c.id === editForm.id);
+                const originalRoom = rooms.find(r => r.id === oldContract?.main_room_id);
+                await ensureWaitlistForUnassignedContract({
+                    tenantName: editForm.tenant_name,
+                    waitlistId: editForm.waitlist_id,
+                    contractData: editForm,
+                    originalRoom,
+                    specialRequest: 'ย้ายมาจากสัญญาที่ถูกลบห้องหลักออก',
+                    allocationNote: `สร้างอัตโนมัติเนื่องจากถูกลบห้องหลักออก (ห้องเดิม: ${originalRoom?.room_number || '-'})`,
+                });
             }
             // -----------------------------------------------------------
 
@@ -1074,17 +1103,45 @@ export default function BookingsPage() {
             alert('❌ วันที่เริ่มต้นห้องชั่วคราวต้องไม่เกินวันที่ย้ายออก');
             return;
         }
+        if (createForm.has_temp_room && createForm.temp_room_id === createForm.main_room_id) {
+            alert('❌ ห้องชั่วคราวต้องไม่ซ้ำกับห้องหลัก');
+            return;
+        }
+
+        const lockedMainRooms = computeLockedRooms(contracts, intentions, effectiveMainStart, effectiveMainEnd, null);
+        if (
+            !isRoomAvailable(contracts, intentions, createForm.main_room_id, effectiveMainStart, effectiveMainEnd) ||
+            lockedMainRooms.has(createForm.main_room_id)
+        ) {
+            alert('❌ ห้องหลักที่เลือกไม่ว่างในช่วงเวลาที่ระบุ');
+            return;
+        }
+
+        if (createForm.has_temp_room && createForm.temp_room_id) {
+            const lockedTempRooms = computeLockedRooms(contracts, intentions, createForm.temp_start_date, createForm.temp_end_date, null);
+            if (
+                !isRoomAvailable(contracts, intentions, createForm.temp_room_id, createForm.temp_start_date, createForm.temp_end_date) ||
+                lockedTempRooms.has(createForm.temp_room_id)
+            ) {
+                alert('❌ ห้องชั่วคราวที่เลือกไม่ว่างในช่วงเวลาที่ระบุ');
+                return;
+            }
+        }
+
+        const effectiveCheckIn = normalizeDate(createForm.actual_check_in_date || createForm.contract_start_date);
+        const todayStr = formatDateInput(new Date());
+        const computedStatus = (effectiveCheckIn && effectiveCheckIn > todayStr) ? 'upcoming' : 'active';
 
         const payload: any = {
             tenant_name: createForm.tenant_name.trim(),
-            actual_check_in_date: normalizeDate(createForm.actual_check_in_date || createForm.contract_start_date),
+            actual_check_in_date: effectiveCheckIn,
             contract_start_date: normalizeDate(createForm.contract_start_date),
             contract_end_date: normalizeDate(createForm.contract_end_date),
             main_room_id: createForm.main_room_id || null,
             main_start_date: normalizeDate(effectiveMainStart),
             main_end_date: normalizeDate(effectiveMainEnd),
             monthly_rent: createForm.monthly_rent ? Number(createForm.monthly_rent) : null,
-            status: createForm.status || 'active',
+            status: computedStatus,
             parent_contract_id: createForm.parent_contract_id || null,
             temp_room_id: createForm.has_temp_room ? (createForm.temp_room_id || null) : null,
             temp_start_date: createForm.has_temp_room ? normalizeDate(createForm.temp_start_date) : null,
@@ -1280,12 +1337,15 @@ export default function BookingsPage() {
                     onClick={() => {
                         const togglingOff = createForm.temp_room_id === room.id;
                         if (togglingOff) {
-                            setCreateForm({ ...createForm, temp_room_id: '', temp_end_date: '' });
+                            setCreateForm({ ...createForm, temp_room_id: '' });
                         } else {
-                            const start = createForm.temp_start_date || createForm.actual_check_in_date || createForm.main_start_date || createForm.contract_start_date || '';
-                            const defaultEnd = start ? addMonths(start, 2) : '';
-                            const clamped = (createForm.contract_end_date && defaultEnd && new Date(defaultEnd) > new Date(createForm.contract_end_date)) ? createForm.contract_end_date : defaultEnd;
-                            setCreateForm({ ...createForm, temp_room_id: room.id, temp_end_date: clamped });
+                            let nextTempEnd = createForm.temp_end_date;
+                            if (!nextTempEnd) {
+                                const tempStart = createForm.temp_start_date || createForm.actual_check_in_date || createForm.main_start_date || createForm.contract_start_date || '';
+                                const defaultEnd = tempStart ? addMonths(tempStart, 2) : '';
+                                nextTempEnd = (createForm.contract_end_date && defaultEnd && new Date(defaultEnd) > new Date(createForm.contract_end_date)) ? createForm.contract_end_date : defaultEnd;
+                            }
+                            setCreateForm({ ...createForm, temp_room_id: room.id, temp_end_date: nextTempEnd });
                         }
                     }}
                     className={`relative text-left rounded-xl p-3.5 border transition-colors w-full cursor-pointer ${isSelected
@@ -1455,7 +1515,7 @@ export default function BookingsPage() {
                         </div>
                         <div>
                             <p className="text-xs font-medium text-slate-500">สัญญา Active</p>
-                            <p className="text-2xl font-semibold text-[#0A2647] tabular-nums mt-0.5">{filteredContracts.filter(c => c.status === 'active').length} <span className="text-sm font-normal text-slate-500">รายการ</span></p>
+                            <p className="text-2xl font-semibold text-[#0A2647] tabular-nums mt-0.5">{filteredContracts.filter(c => getDisplayStatus(c) === 'active').length} <span className="text-sm font-normal text-slate-500">รายการ</span></p>
                         </div>
                     </div>
                     <div
@@ -2454,10 +2514,13 @@ export default function BookingsPage() {
                                     rooms.filter(r => r.id !== editForm.main_room_id && isRoomAvailable(contracts, intentions, r.id, editForm.temp_start_date, editForm.temp_end_date, editForm.id) && applyRoomFilters(r) && !lockedEditTemp.has(r.id)),
                                     editForm.temp_room_id,
                                     (roomId) => {
-                                        const start = editForm.temp_start_date || editForm.actual_check_in_date || editForm.main_start_date || editForm.contract_start_date || '';
-                                        const defaultEnd = start ? addMonths(start, 2) : '';
-                                        const clamped = (editForm.contract_end_date && defaultEnd && new Date(defaultEnd) > new Date(editForm.contract_end_date)) ? editForm.contract_end_date : defaultEnd;
-                                        setEditForm({ ...editForm, temp_room_id: roomId, temp_end_date: clamped });
+                                        let nextTempEnd = editForm.temp_end_date;
+                                        if (!nextTempEnd) {
+                                            const start = editForm.temp_start_date || editForm.actual_check_in_date || editForm.main_start_date || editForm.contract_start_date || '';
+                                            const defaultEnd = start ? addMonths(start, 2) : '';
+                                            nextTempEnd = (editForm.contract_end_date && defaultEnd && new Date(defaultEnd) > new Date(editForm.contract_end_date)) ? editForm.contract_end_date : defaultEnd;
+                                        }
+                                        setEditForm({ ...editForm, temp_room_id: roomId, temp_end_date: nextTempEnd });
                                         setEditRoomPicker(null);
                                     },
                                     { searchStart: editForm.temp_start_date, searchEnd: editForm.temp_end_date }

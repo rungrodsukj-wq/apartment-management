@@ -95,12 +95,11 @@ export default function BookingsPage() {
         room_type: '',
         kitchen: '',
         view: '',
-        status: '',
+        status: 'active',
         search: '',
     });
 
     const [showNeedsActionFilter, setShowNeedsActionFilter] = useState(false);
-    const [showCompleted, setShowCompleted] = useState(false);
 
     const [waitlists, setWaitlists] = useState<any[]>([]);
     const searchParams = useSearchParams();
@@ -232,18 +231,18 @@ export default function BookingsPage() {
 
     const getDisplayStatus = (contract: any) => {
         if (contract.status === 'cancelled') return 'cancelled';
+        if (contract.status === 'completed') return 'completed';
         const isBeforeCheckIn = contract.actual_check_in_date && new Date(contract.actual_check_in_date) > new Date();
         return isBeforeCheckIn ? 'upcoming' : contract.status;
     };
 
     const filteredContracts = useMemo(() => {
         return contracts.filter((contract) => {
-            if (!showCompleted && contract.status === 'completed') return false;
-
             const displayStatus = getDisplayStatus(contract);
             if (listFilters.status === 'active' && displayStatus !== 'active') return false;
             if (listFilters.status === 'upcoming' && displayStatus !== 'upcoming') return false;
             if (listFilters.status === 'active_upcoming' && displayStatus !== 'active' && displayStatus !== 'upcoming') return false;
+            if (listFilters.status === 'completed' && displayStatus !== 'completed') return false;
 
             // If the "ต้องดำเนินการ" filter is active, only include contracts without a main room
             if (showNeedsActionFilter) {
@@ -279,7 +278,7 @@ export default function BookingsPage() {
 
             return true;
         });
-    }, [contracts, rooms, listFilters, showNeedsActionFilter, showCompleted]);
+    }, [contracts, rooms, listFilters, showNeedsActionFilter]);
 
     const handleRoomClick = (roomId: string) => {
         const room = rooms.find(r => r.id === roomId);
@@ -1485,20 +1484,6 @@ export default function BookingsPage() {
                             <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" /></svg>
                             <h2 className="text-sm font-semibold text-[#0A2647]">ตัวกรองข้อมูลสัญญา</h2>
                         </div>
-                        <div className="flex items-center gap-2.5">
-                            <span className="text-xs font-medium text-slate-600">แสดงสัญญาที่สิ้นสุดแล้ว</span>
-                            <button
-                                type="button"
-                                onClick={() => setShowCompleted(prev => !prev)}
-                                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30 ${showCompleted ? 'bg-emerald-600' : 'bg-slate-200'}`}
-                                role="switch"
-                                aria-checked={showCompleted}
-                            >
-                                <span
-                                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${showCompleted ? 'translate-x-5' : 'translate-x-0'}`}
-                                />
-                            </button>
-                        </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <div>
@@ -1564,6 +1549,7 @@ export default function BookingsPage() {
                                 <option value="active">เฉพาะ Active</option>
                                 <option value="active_upcoming">Active และ Upcoming</option>
                                 <option value="upcoming">เฉพาะ Upcoming</option>
+                                <option value="completed">เฉพาะ Completed</option>
                             </select>
                         </div>
                         <div>

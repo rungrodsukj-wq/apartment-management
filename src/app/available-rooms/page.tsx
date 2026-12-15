@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { isOverlap, isRoomAvailable, getRoomAvailability, getRoomAvailabilityText, computeGapInfo } from '../../lib/availability';
 
@@ -454,378 +455,388 @@ export default function AvailableRoomsPage() {
     const totalNetQuota = matrixData.reduce((acc, row) => acc + row.netQuota, 0);
 
     return (
-        <>
-            {/* Import Google Font K2D */}
-            <style dangerouslySetInnerHTML={{ __html: `
-                @import url('https://fonts.googleapis.com/css2?family=K2D:wght@300;400;500;600;700;800&display=swap');
-            ` }} />
+        <div className="min-h-full flex flex-col">
+            <div className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+                {loading ? (
+                    <div className="min-h-[40vh] flex items-center justify-center">
+                        <div className="w-8 h-8 border-2 border-[#0A2647]/20 border-t-[#0A2647] rounded-full animate-spin" aria-label="กำลังโหลด"></div>
+                    </div>
+                ) : (
+                    <>
+                        {/* Locked rooms notice */}
+                        {lockedRoomIds.size > 0 && (
+                            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 border-l-4 border-l-amber-500 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div className="flex items-start sm:items-center gap-3.5">
+                                    <div className="w-10 h-10 bg-amber-50 border border-amber-200/70 rounded-xl flex items-center justify-center shrink-0 text-amber-600">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="text-sm font-semibold text-slate-800">
+                                                ห้องถูกระงับการคำนวณชั่วคราว
+                                            </h3>
+                                            <span className="bg-amber-50 text-amber-700 border border-amber-200/70 text-xs px-2 py-0.5 rounded-md font-medium tabular-nums">
+                                                {lockedRoomIds.size} ห้อง
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-slate-500 mt-1">
+                                            ระบบยังไม่นำมาคำนวณ เนื่องจากลูกบ้านยังไม่แจ้งความประสงค์ หรือกำลังดำเนินการต่อสัญญา
+                                        </p>
+                                    </div>
+                                </div>
 
-            {/* Set Font Family to the main wrapper */}
-            <div className="min-h-full flex flex-col bg-transparent" style={{ fontFamily: "'K2D', sans-serif" }}>
-                <div className="flex-1 p-8 md:p-10">
-
-                    {/* Date Picker Card */}
-                    {/* <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 mb-8 max-w-2xl">
-                        <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-[#4F81FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            เลือกรอบบิลเดือนที่ลูกค้าต้องการเข้าพัก
-                        </h2>
-                        <div className="flex flex-col sm:flex-row gap-4">
-                            <div className="flex-1">
-                                <label className="block text-xs font-bold text-slate-500 mb-2">เดือน</label>
-                                <select
-                                    className="w-full bg-slate-50 border border-black rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 outline-none transition-all cursor-pointer font-medium"
-                                    value={selectedMonth}
-                                    onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                                <Link
+                                    href="/renewal-check"
+                                    className="shrink-0 inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg transition-colors duration-150 w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
                                 >
-                                    {monthsTH.map((m, i) => (
-                                        <option key={i} value={i + 1}>{m}</option>
-                                    ))}
-                                </select>
+                                    จัดการสถานะสัญญา
+                                    <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                                    </svg>
+                                </Link>
                             </div>
-                            <div className="flex-1">
-                                <label className="block text-xs font-bold text-slate-500 mb-2">ปี (ค.ศ.)</label>
-                                <select
-                                    className="w-full bg-slate-50 border border-black rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 outline-none transition-all cursor-pointer font-medium"
-                                    value={selectedYear}
-                                    onChange={(e) => setSelectedYear(Number(e.target.value))}
-                                >
-                                    {years.map((y) => (
-                                        <option key={y} value={y}>{y}</option>
-                                    ))}
-                                </select>
+                        )}
+
+                        {/* KPI Widgets */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button
+                                type="button"
+                                onClick={() => setShowAvailableModal(true)}
+                                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col text-left hover:bg-slate-50/70 hover:border-slate-300/80 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
+                                aria-expanded={showAvailableModal}
+                                title="ดูรายการห้องว่างทั้งหมด"
+                            >
+                                <div className="flex items-center justify-between w-full mb-2">
+                                    <span className="text-xs font-medium text-slate-500">ห้องว่างทั้งหมด (Physical)</span>
+                                    <span className="text-xs text-slate-400">ดูรายการ</span>
+                                </div>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-semibold text-[#0A2647] tabular-nums">{totalAvailablePhysical}</span>
+                                    <span className="text-sm text-slate-400">ห้อง</span>
+                                </div>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowWaitlistModal(true)}
+                                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col text-left hover:bg-slate-50/70 hover:border-slate-300/80 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
+                                aria-expanded={showWaitlistModal}
+                                title="ดูรายละเอียดคิวจองล่วงหน้า"
+                            >
+                                <div className="flex items-center justify-between w-full mb-2">
+                                    <span className="text-xs font-medium text-slate-500">คิวจองล่วงหน้า (Waitlists)</span>
+                                    <span className="text-xs text-slate-400">ดูรายการ</span>
+                                </div>
+                                <div className="flex items-baseline gap-2.5 flex-wrap">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-3xl font-semibold text-amber-600 tabular-nums">{newWaitlistsCount}</span>
+                                        <span className="text-sm text-slate-400">คิว</span>
+                                    </div>
+                                    {carriedOverCount > 0 && (
+                                        <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md tabular-nums">
+                                            + ทบ {carriedOverCount} คิว
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+
+                            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+                                <span className="text-xs font-medium text-slate-500 mb-2">คงเหลือสุทธิ (Net Available)</span>
+                                <div className="flex items-baseline gap-2">
+                                    <span
+                                        className={`text-3xl font-semibold tabular-nums ${
+                                            totalNetQuota < 0
+                                                ? 'text-red-600'
+                                                : totalNetQuota === 0
+                                                ? 'text-slate-500'
+                                                : 'text-emerald-600'
+                                        }`}
+                                    >
+                                        {totalNetQuota}
+                                    </span>
+                                    <span className="text-sm text-slate-400">ห้อง</span>
+                                </div>
                             </div>
                         </div>
-                        <p className="text-xs text-slate-400 mt-4 bg-slate-50 p-3 rounded-lg border border-slate-100 inline-block">
-                            <span className="font-semibold text-slate-600">ระยะเวลาคำนวณ 1 ปี:</span> {formatDateTH(checkStart)} - {formatDateTH(checkEnd)}
-                        </p>
-                    </div> */}
 
-                    {loading ? (
-                        <div className="flex justify-center p-20"><div className="animate-spin rounded-full h-10 w-10 border-b-4 border-[#4F81FF]"></div></div>
-                    ) : (
-                        <>
-                            {/* New Redesigned Locked rooms notice */}
-                            {lockedRoomIds.size > 0 && (
-                                <div className="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 relative overflow-hidden">
-                                    {/* Accent Line */}
-                                    <div className="absolute top-0 left-0 w-2 h-full bg-amber-400"></div>
-                                    
-                                    <div className="flex items-start sm:items-center gap-4 pl-3">
-                                        <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center shrink-0 border border-amber-100 shadow-inner">
-                                            <svg className="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                                            </svg>
-                                        </div>
+                        {showAvailableModal && (
+                            <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                                <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-5xl max-h-[82vh] flex flex-col shadow-lg overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center shrink-0">
                                         <div>
-                                            <h3 className="text-base font-bold text-slate-800 flex flex-wrap items-center gap-2">
-                                                ห้องถูกระงับการคำนวณชั่วคราว 
-                                                <span className="bg-amber-100 text-amber-700 text-xs px-2.5 py-0.5 rounded-full font-bold">
-                                                    {lockedRoomIds.size} ห้อง
-                                                </span>
-                                            </h3>
-                                            <p className="text-sm text-slate-500 mt-0.5">
-                                                ระบบยังไม่นำมาคำนวณ เนื่องจากลูกบ้านยังไม่แจ้งความประสงค์ หรือกำลังดำเนินการต่อสัญญา
+                                            <h2 className="text-base font-semibold text-[#0A2647]">รายการห้องว่างทั้งหมด (Physical)</h2>
+                                            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                                                รอบบิล {monthsTH[selectedMonth - 1]} {selectedYear} · {availableRoomsList.length} ห้อง
                                             </p>
                                         </div>
+                                        <button
+                                            onClick={() => setShowAvailableModal(false)}
+                                            aria-label="ปิดหน้าต่าง"
+                                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                                        >
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
                                     </div>
-                                    
-                                    <a href="/renewal-check" className="shrink-0 inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-bold px-6 py-3 rounded-xl transition-all shadow-sm w-full sm:w-auto justify-center group">
-                                        จัดการสถานะสัญญา
-                                        <svg className="w-4 h-4 text-slate-400 group-hover:text-[#4F81FF] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
-                                    </a>
-                                </div>
-                            )}
 
-                            {/* KPI Widgets */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAvailableModal(true)}
-                                    className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col relative overflow-hidden text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                                    aria-expanded={showAvailableModal}
-                                    title="ดูรายการห้องว่างทั้งหมด"
-                                >
-                                    <div className="absolute top-0 right-0 p-6 opacity-10">
-                                        <svg className="w-16 h-16 text-[#4F81FF]" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z"></path><path fillRule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clipRule="evenodd"></path></svg>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-500 mb-2 relative z-10">ห้องว่างทั้งหมด (Physical)</span>
-                                    <div className="relative z-10 flex items-baseline gap-2">
-                                        <span className="text-4xl font-black text-[#4F81FF]">{totalAvailablePhysical}</span>
-                                        <span className="text-sm font-medium text-slate-400">ห้อง</span>
-                                    </div>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setShowWaitlistModal(true)}
-                                    className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col relative overflow-hidden text-left hover:bg-slate-50 transition-colors cursor-pointer"
-                                    aria-expanded={showWaitlistModal}
-                                    title="ดูรายละเอียดคิวจองล่วงหน้า"
-                                >
-                                    <div className="absolute top-0 right-0 p-6 opacity-10">
-                                        <svg className="w-16 h-16 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"></path></svg>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-500 mb-2 relative z-10">คิวจองล่วงหน้า (Waitlists)</span>
-                                    <div className="relative z-10 flex items-baseline gap-3">
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-4xl font-black text-amber-500">{newWaitlistsCount}</span>
-                                            <span className="text-sm font-medium text-slate-400">คิว</span>
-                                        </div>
-                                        {carriedOverCount > 0 && (
-                                            <div className="text-sm font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-xl">
-                                                + ทบ {carriedOverCount} คิว
-                                            </div>
-                                        )}
-                                    </div>
-                                </button>
-
-                                <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 p-6 opacity-10">
-                                        <svg className={`w-16 h-16 ${totalNetQuota < 0 ? 'text-red-500' : 'text-emerald-500'}`} fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd"></path></svg>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-500 mb-2 relative z-10">คงเหลือสุทธิ (Net Available)</span>
-                                    <div className="relative z-10 flex items-baseline gap-2">
-                                        <span className={`text-4xl font-black ${totalNetQuota < 0 ? 'text-red-500' : totalNetQuota === 0 ? 'text-slate-500' : 'text-emerald-500'}`}>
-                                            {totalNetQuota}
-                                        </span>
-                                        <span className="text-sm font-medium text-slate-400">ห้อง</span>
+                                    <div className="overflow-auto flex-1">
+                                        <table className="min-w-full text-left text-sm text-slate-700 border-collapse">
+                                            <thead className="bg-slate-50 text-slate-500 text-xs font-medium sticky top-0 border-b border-slate-200/80">
+                                                <tr>
+                                                    <th className="py-3 px-4">#</th>
+                                                    <th className="py-3 px-4">ห้อง</th>
+                                                    <th className="py-3 px-4">ประเภท</th>
+                                                    <th className="py-3 px-4">ครัว</th>
+                                                    <th className="py-3 px-4">วิว</th>
+                                                    <th className="py-3 px-4">อาคาร</th>
+                                                    <th className="py-3 px-4">สถานะว่าง</th>
+                                                    <th className="py-3 px-4 text-right">เมนู</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {availableRoomsList.map((r, idx) => {
+                                                    const { availableFrom } = getRoomAvailability(contracts, r.id, checkStart);
+                                                    const availText = getRoomAvailabilityText(contracts, r.id, checkStart);
+                                                    const gapInfo = computeGapInfo(new Date(checkStart), availableFrom);
+                                                    return (
+                                                        <tr key={r.id} className="hover:bg-slate-50/70 transition-colors">
+                                                            <td className="py-3 px-4 align-top text-slate-400 tabular-nums">{idx + 1}</td>
+                                                            <td className="py-3 px-4 align-top">
+                                                                <div className="font-medium text-slate-800">ห้อง {r.room_number}</div>
+                                                                <div className="text-xs text-slate-400 tabular-nums">ID: {r.id}</div>
+                                                            </td>
+                                                            <td className="py-3 px-4 align-top">{r.room_type || '-'}</td>
+                                                            <td className="py-3 px-4 align-top">{r.kitchen_type || '-'}</td>
+                                                            <td className="py-3 px-4 align-top">{r.view_direction || '-'}</td>
+                                                            <td className="py-3 px-4 align-top">{r.building || '-'}</td>
+                                                            <td className="py-3 px-4 align-top">
+                                                                <div className="text-xs font-medium text-slate-600">{availText}</div>
+                                                                {gapInfo && (
+                                                                    <div className="text-xs mt-1 inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 text-amber-700 font-medium tabular-nums">
+                                                                        อยู่ชั่วคราว {gapInfo.totalDays} วัน (ถึง {gapInfo.untilStr})
+                                                                    </div>
+                                                                )}
+                                                            </td>
+                                                            <td className="py-3 px-4 align-top text-right">
+                                                                <Link href="/bookings" className="text-xs font-medium text-[#0A2647] hover:underline">
+                                                                    ดูรายละเอียด
+                                                                </Link>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                                {availableRoomsList.length === 0 && (
+                                                    <tr>
+                                                        <td colSpan={8} className="p-8 text-center text-sm text-slate-400">
+                                                            ไม่มีห้องว่างในรอบนี้
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
+                        )}
 
-                            {showAvailableModal && (
-                                <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-                                    <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] overflow-auto shadow-2xl">
-                                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">รายการห้องว่างทั้งหมด (Physical)</h2>
-                                            <button onClick={() => setShowAvailableModal(false)} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
-                                        </div>
-
-                                        <div className="p-4">
-                                            <div className="mb-3 text-sm text-slate-500">รอบบิล: {monthsTH[selectedMonth - 1]} {selectedYear} — แสดง {availableRoomsList.length} ห้อง</div>
-                                            <div className="overflow-x-auto">
-                                                <table className="min-w-full text-left text-sm text-slate-700 border-collapse">
-                                                    <thead className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                                                        <tr>
-                                                            <th className="p-3 border-b border-slate-200">#</th>
-                                                            <th className="p-3 border-b border-slate-200">ห้อง</th>
-                                                            <th className="p-3 border-b border-slate-200">ประเภท</th>
-                                                            <th className="p-3 border-b border-slate-200">ครัว</th>
-                                                            <th className="p-3 border-b border-slate-200">วิว</th>
-                                                                <th className="p-3 border-b border-slate-200">อาคาร</th>
-                                                                <th className="p-3 border-b border-slate-200">สถานะว่าง</th>
-                                                                <th className="p-3 border-b border-slate-200">เมนู</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {availableRoomsList.map((r, idx) => {
-                                                            const { availableFrom, availableUntil } = getRoomAvailability(contracts, r.id, checkStart);
-                                                            const availText = getRoomAvailabilityText(contracts, r.id, checkStart);
-                                                            const gapInfo = computeGapInfo(new Date(checkStart), availableFrom);
-                                                            return (
-                                                                <tr key={r.id} className="hover:bg-slate-50">
-                                                                    <td className="p-3 border-b border-slate-100 align-top">{idx + 1}</td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">
-                                                                        <div className="font-bold">ห้อง {r.room_number}</div>
-                                                                        <div className="text-xs text-slate-400">ID: {r.id}</div>
-                                                                    </td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">{r.room_type || '-'}</td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">{r.kitchen_type || '-'}</td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">{r.view_direction || '-'}</td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">{r.building || '-'}</td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">
-                                                                        <div className="text-xs font-semibold text-gray-600">{availText}</div>
-                                                                        {gapInfo && (
-                                                                            <div className="text-xs mt-1 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">
-                                                                                ต้องอยู่ชั่วคราว {gapInfo.totalDays} วัน (ถึง {gapInfo.untilStr})
-                                                                            </div>
-                                                                        )}
-                                                                    </td>
-                                                                    <td className="p-3 border-b border-slate-100 align-top">
-                                                                        <a href={`/bookings`} className="text-sm font-bold text-blue-600 hover:underline">ดูรายละเอียด</a>
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        })}
-                                                        {availableRoomsList.length === 0 && (
-                                                            <tr><td colSpan={7} className="p-6 text-center text-slate-400">ไม่มีห้องว่างในรอบนี้</td></tr>
-                                                        )}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {showWaitlistModal && (
-                                <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-                                    <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[80vh] overflow-auto shadow-2xl">
-                                        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">รายละเอียดคิวจองล่วงหน้า</h2>
-                                            <button onClick={() => setShowWaitlistModal(false)} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
-                                        </div>
-
-                                        <div className="p-4">
-                                            <div className="mb-3 text-sm text-slate-500">
-                                                รอบบิล: {monthsTH[selectedMonth - 1]} {selectedYear} — แสดง {overlappingWaitlists.length} คิว
+                        {showWaitlistModal && (
+                            <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                                <div className="bg-white rounded-2xl border border-slate-200 w-full max-w-5xl max-h-[82vh] flex flex-col shadow-lg overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center shrink-0">
+                                        <div>
+                                            <h2 className="text-base font-semibold text-[#0A2647]">รายละเอียดคิวจองล่วงหน้า</h2>
+                                            <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2 tabular-nums">
+                                                <span>รอบบิล {monthsTH[selectedMonth - 1]} {selectedYear} · {overlappingWaitlists.length} คิว</span>
                                                 {carriedOverCount > 0 && (
-                                                    <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 text-amber-700 font-medium">
                                                         ทบจากเดือนก่อน {carriedOverCount} คิว
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="overflow-x-auto">
-                                                <table className="min-w-full text-left text-sm text-slate-700 border-collapse">
-                                                    <thead className="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
-                                                        <tr>
-                                                            <th className="p-3 border-b border-slate-200">#</th>
-                                                            <th className="p-3 border-b border-slate-200">ชื่อ</th>
-                                                            <th className="p-3 border-b border-slate-200">ประเภทห้อง</th>
-                                                            <th className="p-3 border-b border-slate-200">ครัว</th>
-                                                            <th className="p-3 border-b border-slate-200">วิว</th>
-                                                            <th className="p-3 border-b border-slate-200">วันที่เริ่ม</th>
-                                                            <th className="p-3 border-b border-slate-200">วันที่สิ้นสุด</th>
-                                                            <th className="p-3 border-b border-slate-200">สถานะ</th>
-                                                            <th className="p-3 border-b border-slate-200">เมนู</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {overlappingWaitlists.map((w, idx) => (
-                                                            <tr key={w.id} className="hover:bg-slate-50">
-                                                                <td className="p-3 border-b border-slate-100 align-top">{idx + 1}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">
-                                                                    <div className="font-bold">{w.name || '-'}</div>
-                                                                    <div className="text-xs text-slate-400">ID: {w.id}</div>
-                                                                    {carriedOverIdSet.has(w.id) && (
-                                                                        <div className="text-xs text-amber-600 font-bold mt-1">ทบจากเดือนก่อน</div>
-                                                                    )}
-                                                                </td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{w.room_type || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{w.kitchen_type || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{w.view_preference || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{formatDateTH(w.start_date) || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{formatDateTH(w.end_date) || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">{w.status || '-'}</td>
-                                                                <td className="p-3 border-b border-slate-100 align-top">
-                                                                    <a href={`/allocate/${w.id}`} className="text-sm font-bold text-blue-600 hover:underline">จัดสรร</a>
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                        {overlappingWaitlists.length === 0 && (
-                                                            <tr><td colSpan={9} className="p-6 text-center text-slate-400">ไม่มีคิวที่ตรงกับเงื่อนไขในรอบนี้</td></tr>
-                                                        )}
-                                                    </tbody>
-                                                </table>
-                                            </div>
                                         </div>
+                                        <button
+                                            onClick={() => setShowWaitlistModal(false)}
+                                            aria-label="ปิดหน้าต่าง"
+                                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                                        >
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <div className="overflow-auto flex-1">
+                                        <table className="min-w-full text-left text-sm text-slate-700 border-collapse">
+                                            <thead className="bg-slate-50 text-slate-500 text-xs font-medium sticky top-0 border-b border-slate-200/80">
+                                                <tr>
+                                                    <th className="py-3 px-4">#</th>
+                                                    <th className="py-3 px-4">ชื่อ</th>
+                                                    <th className="py-3 px-4">ประเภทห้อง</th>
+                                                    <th className="py-3 px-4">ครัว</th>
+                                                    <th className="py-3 px-4">วิว</th>
+                                                    <th className="py-3 px-4">วันที่เริ่ม</th>
+                                                    <th className="py-3 px-4">วันที่สิ้นสุด</th>
+                                                    <th className="py-3 px-4">สถานะ</th>
+                                                    <th className="py-3 px-4 text-right">เมนู</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {overlappingWaitlists.map((w, idx) => (
+                                                    <tr key={w.id} className="hover:bg-slate-50/70 transition-colors">
+                                                        <td className="py-3 px-4 align-top text-slate-400 tabular-nums">{idx + 1}</td>
+                                                        <td className="py-3 px-4 align-top">
+                                                            <div className="font-medium text-slate-800">{w.name || '-'}</div>
+                                                            <div className="text-xs text-slate-400 tabular-nums">ID: {w.id}</div>
+                                                            {carriedOverIdSet.has(w.id) && (
+                                                                <span className="inline-block text-xs text-amber-700 font-medium mt-1">ทบจากเดือนก่อน</span>
+                                                            )}
+                                                        </td>
+                                                        <td className="py-3 px-4 align-top">{w.room_type || '-'}</td>
+                                                        <td className="py-3 px-4 align-top">{w.kitchen_type || '-'}</td>
+                                                        <td className="py-3 px-4 align-top">{w.view_preference || '-'}</td>
+                                                        <td className="py-3 px-4 align-top tabular-nums">{formatDateTH(w.start_date) || '-'}</td>
+                                                        <td className="py-3 px-4 align-top tabular-nums">{formatDateTH(w.end_date) || '-'}</td>
+                                                        <td className="py-3 px-4 align-top">{w.status || '-'}</td>
+                                                        <td className="py-3 px-4 align-top text-right">
+                                                            <Link href={`/allocate/${w.id}`} className="text-xs font-medium text-[#0A2647] hover:underline">
+                                                                จัดสรร
+                                                            </Link>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                                {overlappingWaitlists.length === 0 && (
+                                                    <tr>
+                                                        <td colSpan={9} className="p-8 text-center text-sm text-slate-400">
+                                                            ไม่มีคิวที่ตรงกับเงื่อนไขในรอบนี้
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
-                            )}
-                            {/* Date Picker Card */}
-                            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 mb-8 max-w-2xl">
-                                <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                    <svg className="w-5 h-5 text-[#4F81FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                    เลือกรอบบิลเดือนที่ลูกค้าต้องการเข้าพัก
+                            </div>
+                        )}
+
+                        {/* Date Picker Card */}
+                        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs max-w-2xl">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-[#0A2647] mb-4">
+                                <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                                </svg>
+                                เลือกรอบบิลเดือนที่ลูกค้าต้องการเข้าพัก
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-medium text-slate-500 mb-1.5">เดือน</label>
+                                    <select
+                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors cursor-pointer font-medium"
+                                        value={selectedMonth}
+                                        onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                                    >
+                                        {monthsTH.map((m, i) => (
+                                            <option key={i} value={i + 1}>{m}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-slate-500 mb-1.5">ปี (ค.ศ.)</label>
+                                    <select
+                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors cursor-pointer font-medium tabular-nums"
+                                        value={selectedYear}
+                                        onChange={(e) => setSelectedYear(Number(e.target.value))}
+                                    >
+                                        {years.map((y) => (
+                                            <option key={y} value={y}>{y}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-3 tabular-nums">
+                                ระยะเวลาคำนวณ 1 ปี: <span className="font-medium text-slate-700">{formatDateTH(checkStart)} – {formatDateTH(checkEnd)}</span>
+                            </p>
+                        </div>
+
+                        {/* Availability Matrix */}
+                        <div className="space-y-3">
+                            <div className="flex items-center gap-2">
+                                <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 0 1-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0 1 12 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5" />
+                                </svg>
+                                <h2 className="text-base font-semibold text-[#0A2647]">
+                                    สรุปห้องว่าง (หักคิวจองล่วงหน้าแล้ว)
                                 </h2>
-                                <div className="flex flex-col sm:flex-row gap-4">
-                                    <div className="flex-1">
-                                        <label className="block text-xs font-bold text-slate-500 mb-2">เดือน</label>
-                                        <select
-                                            className="w-full bg-slate-50 border border-black rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 outline-none transition-all cursor-pointer font-medium"
-                                            value={selectedMonth}
-                                            onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                                        >
-                                            {monthsTH.map((m, i) => (
-                                                <option key={i} value={i + 1}>{m}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="flex-1">
-                                        <label className="block text-xs font-bold text-slate-500 mb-2">ปี (ค.ศ.)</label>
-                                        <select
-                                            className="w-full bg-slate-50 border border-black rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 outline-none transition-all cursor-pointer font-medium"
-                                            value={selectedYear}
-                                            onChange={(e) => setSelectedYear(Number(e.target.value))}
-                                        >
-                                            {years.map((y) => (
-                                                <option key={y} value={y}>{y}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                                <p className="text-xs text-slate-400 mt-4 bg-slate-50 p-3 rounded-lg border border-slate-100 inline-block">
-                                    <span className="font-semibold text-slate-600">ระยะเวลาคำนวณ 1 ปี:</span> {formatDateTH(checkStart)} - {formatDateTH(checkEnd)}
-                                </p>
                             </div>
 
-                            <h2 className="text-lg font-bold text-[#0A2647] mb-4 flex items-center gap-2">
-                                <svg className="w-5 h-5 text-[#4F81FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                                สรุปห้องว่าง (หักคิวจองล่วงหน้าแล้ว)
-                            </h2>
-
-                            <div className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-lg border border-slate-200 dark:border-slate-800 overflow-hidden mb-10">
+                            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full text-left text-sm text-slate-700 dark:text-slate-300 border-collapse border border-slate-200 dark:border-slate-800">
-                                        <thead className="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
-                                            <tr>
-                                                <th rowSpan={3} className="p-4 bg-gradient-to-br from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 text-slate-800 dark:text-slate-100 font-bold border-r border-slate-200 dark:border-slate-800 text-center align-middle rounded-tl-[1.5rem]">
-                                                    TYPE ROOM
+                                    <table className="min-w-full text-left text-sm text-slate-800 border-collapse">
+                                        <thead className="bg-slate-50 text-slate-700 font-medium text-sm">
+                                            <tr className="border-b border-slate-200">
+                                                <th rowSpan={3} className="p-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold border-r border-slate-200 text-center align-middle">
+                                                    ประเภทห้อง
                                                 </th>
-                                                <th rowSpan={3} className="p-4 bg-gradient-to-br from-amber-100 to-white dark:from-amber-950/40 dark:to-slate-900 text-slate-800 dark:text-amber-200 font-bold border-r border-slate-200 dark:border-slate-800 text-center align-middle max-w-[150px]">
-                                                    โควต้าจองห้อง<br />(หลังหักจองไม่ระบุห้องแล้ว)
+                                                <th rowSpan={3} className="p-4 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 font-semibold border-r border-slate-200 text-center align-middle max-w-[170px]">
+                                                    โควตาจองห้อง<br />
+                                                    <span className="text-xs text-amber-800 dark:text-amber-300 font-normal">(หลังหักคิวไม่ระบุห้อง)</span>
                                                 </th>
-                                                <th colSpan={2} className="p-3 bg-gradient-to-br from-sky-100 to-white dark:from-sky-950/40 dark:to-slate-900 text-slate-800 dark:text-sky-200 font-bold border-r border-slate-200 dark:border-slate-800 text-center">
+                                                <th colSpan={2} className="py-3 px-4 bg-sky-50 dark:bg-sky-950/40 text-sky-950 dark:text-sky-100 font-semibold border-r border-slate-200 text-center">
                                                     ครัวหน้า
                                                 </th>
-                                                <th colSpan={2} className="p-3 bg-gradient-to-br from-rose-100 to-white dark:from-rose-950/40 dark:to-slate-900 text-slate-800 dark:text-rose-200 font-bold border-r border-slate-200 dark:border-slate-800 text-center">
+                                                <th colSpan={2} className="py-3 px-4 bg-rose-50 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100 font-semibold border-r border-slate-200 text-center">
                                                     ครัวหลัง
                                                 </th>
-                                                <th rowSpan={3} className="p-4 bg-gradient-to-br from-purple-100 to-white dark:from-purple-950/40 dark:to-slate-900 text-slate-800 dark:text-purple-200 font-bold text-center align-middle rounded-tr-[1.5rem] border-slate-200 dark:border-slate-800">
-                                                    ไม่ระบุ<br />ครัว/ทิศ
+                                                <th rowSpan={3} className="p-4 bg-purple-50 dark:bg-purple-950/40 text-purple-950 dark:text-purple-100 font-semibold text-center align-middle">
+                                                    ไม่ระบุครัว/ทิศ
                                                 </th>
                                             </tr>
-                                            <tr>
-                                                <th colSpan={2} className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold border-r border-slate-200 dark:border-slate-800 text-center">
-                                                    View
+                                            <tr className="border-b border-slate-200">
+                                                <th colSpan={2} className="py-2 px-3 bg-slate-100/80 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    วิว
                                                 </th>
-                                                <th colSpan={2} className="p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold border-r border-slate-200 dark:border-slate-800 text-center">
-                                                    View
+                                                <th colSpan={2} className="py-2 px-3 bg-slate-100/80 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    วิว
                                                 </th>
                                             </tr>
-                                            <tr>
-                                                <th className="p-3 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold border-r border-slate-200 dark:border-slate-800 text-center max-w-[160px]">
-                                                    คอนโด<br />(ตะวันตก)
+                                            <tr className="border-b border-slate-200">
+                                                <th className="py-2.5 px-3 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    คอนโด (ตะวันตก)
                                                 </th>
-                                                <th className="p-3 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold border-r border-slate-200 dark:border-slate-800 text-center max-w-[160px]">
-                                                    ซอยตั้งสิน<br />(ตะวันออก)
+                                                <th className="py-2.5 px-3 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    ซอยตั้งสิน (ตะวันออก)
                                                 </th>
-                                                <th className="p-3 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold border-r border-slate-200 dark:border-slate-800 text-center max-w-[160px]">
-                                                    คอนโด<br />(ตะวันตก)
+                                                <th className="py-2.5 px-3 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    คอนโด (ตะวันตก)
                                                 </th>
-                                                <th className="p-3 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold border-r border-slate-200 dark:border-slate-800 text-center max-w-[160px]">
-                                                    ซอยตั้งสิน<br />(ตะวันออก)
+                                                <th className="py-2.5 px-3 text-slate-700 text-xs font-semibold border-r border-slate-200 text-center">
+                                                    ซอยตั้งสิน (ตะวันออก)
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white dark:bg-slate-950">
+                                        <tbody className="divide-y divide-slate-200 bg-white">
                                             {matrixData.map((row) => {
                                                 const renderCell = (cell: any) => {
                                                     const isNegative = cell.net < 0;
                                                     const isZero = cell.net === 0;
-                                                    const valueClass = isNegative ? 'text-red-500' : isZero ? 'text-slate-400 dark:text-slate-600' : 'text-[#4F81FF] dark:text-blue-400';
+                                                    const valueClass = isNegative
+                                                        ? 'text-red-600'
+                                                        : isZero
+                                                        ? 'text-slate-600'
+                                                        : 'text-[#0A2647]';
                                                     return (
-                                                        <td className="p-4 text-center align-top border border-slate-200 dark:border-slate-800">
-                                                            <div className={`text-base font-black ${valueClass}`}>
-                                                                {cell.net} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">ห้อง</span>
+                                                        <td className="p-4 text-center align-top border-r border-slate-200">
+                                                            <div className={`text-lg font-semibold tabular-nums ${valueClass}`}>
+                                                                {cell.net} <span className="text-sm font-normal text-slate-600">ห้อง</span>
                                                             </div>
-                                                            <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-                                                                (ว่าง {cell.available} / ทั้งหมด {cell.total})
+                                                            <div className="text-xs text-slate-600 mt-1 tabular-nums">
+                                                                ว่าง {cell.available} / {cell.total}
                                                             </div>
                                                             {cell.waitlist > 0 && (
-                                                                <div className="mt-2 inline-flex items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/50 px-2 py-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">
-                                                                    -{cell.waitlist} waitlist
+                                                                <div className="mt-2 inline-flex items-center justify-center rounded-md bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800 tabular-nums">
+                                                                    -{cell.waitlist} คิว
                                                                 </div>
                                                             )}
                                                         </td>
@@ -833,39 +844,47 @@ export default function AvailableRoomsPage() {
                                                 };
 
                                                 return (
-                                                    <tr key={row.key} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/50 transition-colors">
-                                                        <td className="p-4 font-bold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 rounded-l-3xl">
+                                                    <tr key={row.key} className="hover:bg-slate-50/70 transition-colors">
+                                                        <td className="p-4 font-semibold text-base text-slate-900 border-r border-slate-200 bg-slate-50/60">
                                                             {row.display}
                                                         </td>
-                                                        <td className="p-4 border border-slate-200 dark:border-slate-800 text-center bg-slate-50/80 dark:bg-slate-900/80">
-                                                            <div className={`text-base font-black ${row.netQuota < 0 ? 'text-red-500' : row.netQuota === 0 ? 'text-slate-400 dark:text-slate-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                                                                {row.netQuota} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">ห้อง</span>
+                                                        <td className="p-4 border-r border-slate-200 text-center bg-slate-50/60 align-top">
+                                                            <div
+                                                                className={`text-lg font-semibold tabular-nums ${
+                                                                    row.netQuota < 0
+                                                                        ? 'text-red-600'
+                                                                        : row.netQuota === 0
+                                                                        ? 'text-slate-600'
+                                                                        : 'text-emerald-700'
+                                                                }`}
+                                                            >
+                                                                {row.netQuota} <span className="text-sm font-normal text-slate-600">ห้อง</span>
                                                             </div>
-                                                            <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-                                                                (ว่าง {row.totalAvailable} / หักจองไม่ระบุห้อง {row.waitlistCount})
+                                                            <div className="text-xs text-slate-600 mt-1 tabular-nums">
+                                                                ว่าง {row.totalAvailable} · คิว {row.waitlistCount}
                                                             </div>
                                                         </td>
                                                         {renderCell(row.frontWest)}
                                                         {renderCell(row.frontEast)}
                                                         {renderCell(row.backWest)}
                                                         {renderCell(row.backEast)}
-                                                        <td className="p-4 text-center align-top border border-slate-200 dark:border-slate-800 rounded-r-3xl bg-slate-50/30 dark:bg-slate-900/10">
+                                                        <td className="p-4 text-center align-top">
                                                             {row.unspecified.waitlist > 0 ? (
-                                                                <div className="flex flex-col items-center justify-center h-full">
-                                                                    <div className="bg-purple-100 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/50 px-3 py-2 rounded-xl w-full">
-                                                                        <div className="text-sm font-black text-purple-700 dark:text-purple-300">
-                                                                            {row.unspecified.waitlist} <span className="text-xs font-normal text-purple-600 dark:text-purple-400">คิว</span>
+                                                                <div className="flex flex-col items-center justify-center">
+                                                                    <div className="bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg w-full">
+                                                                        <div className="text-base font-semibold text-slate-900 tabular-nums">
+                                                                            {row.unspecified.waitlist} <span className="text-sm font-normal text-slate-600">คิว</span>
                                                                         </div>
-                                                                        <div className="text-[10px] text-purple-600 dark:text-purple-400 mt-1 font-bold">
-                                                                            รอแอดมินจับคู่ห้องให้
+                                                                        <div className="text-xs text-slate-600 mt-0.5">
+                                                                            รอจับคู่ห้อง
                                                                         </div>
                                                                     </div>
-                                                                    <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">
-                                                                        (นำไปหักลบในยอดแล้ว)
+                                                                    <div className="text-xs text-slate-500 mt-1.5">
+                                                                        หักลบในยอดแล้ว
                                                                     </div>
                                                                 </div>
                                                             ) : (
-                                                                <div className="text-slate-300 dark:text-slate-700 font-medium mt-2">-</div>
+                                                                <span className="text-slate-400 font-medium">-</span>
                                                             )}
                                                         </td>
                                                     </tr>
@@ -875,10 +894,10 @@ export default function AvailableRoomsPage() {
                                     </table>
                                 </div>
                             </div>
-                        </>
-                    )}
-                </div>
+                        </div>
+                    </>
+                )}
             </div>
-        </>
+        </div>
     );
 }

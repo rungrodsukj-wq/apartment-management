@@ -572,47 +572,47 @@ export default function RenewalCheckPage() {
         return (
             <div
                 key={contract.id}
-                className={`bg-white rounded-2xl border border-slate-100 border-l-[6px] ${urgencyColor} shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 p-4 flex flex-col gap-3`}
+                className={`bg-white rounded-2xl border border-slate-200/80 border-l-4 ${urgencyColor} shadow-xs hover:border-slate-300/80 transition-colors duration-150 p-4 flex flex-col gap-3`}
             >
-                <div className="flex flex-col sm:flex-row sm:items-start gap-5">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-medium flex items-center justify-center text-xs tabular-nums">
                             {index}
                         </div>
-                        {/* Room badge (clickable, styled like currentRoomId) */}
+                        {/* Room badge */}
                         <button
                             type="button"
                             onClick={() => room?.id && router.push(`/bookings?roomId=${room.id}`)}
                             disabled={!room}
-                            className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center shrink-0 shadow-inner transition-all ${room ? (currentIntention === 'not_renew' ? 'bg-red-50 text-red-600 hover:scale-105 cursor-pointer' : currentIntention === 'renew' ? 'bg-emerald-50 text-emerald-600 hover:scale-105 cursor-pointer' : 'bg-amber-50 text-amber-600 hover:scale-105 cursor-pointer') : 'bg-slate-50 text-slate-400 cursor-default opacity-60'}`}
+                            className={`w-14 h-14 rounded-xl border flex flex-col items-center justify-center shrink-0 transition-colors ${room ? (currentIntention === 'not_renew' ? 'bg-red-50/80 border-red-200/70 text-red-700 hover:bg-red-100/70 cursor-pointer' : currentIntention === 'renew' ? 'bg-emerald-50/80 border-emerald-200/70 text-emerald-700 hover:bg-emerald-100/70 cursor-pointer' : 'bg-amber-50/80 border-amber-200/70 text-amber-800 hover:bg-amber-100/70 cursor-pointer') : 'bg-slate-50 border-slate-200/70 text-slate-400 cursor-default opacity-60'}`}
                         >
-                            <span className="text-xs font-medium opacity-70 mb-[-2px]">ห้อง</span>
-                            <span className="font-extrabold text-lg">{room?.room_number || '-'}</span>
+                            <span className="text-xs font-normal opacity-80 leading-none">ห้อง</span>
+                            <span className="font-semibold text-base tabular-nums mt-0.5">{room?.room_number || '-'}</span>
                         </button>
                     </div>
 
                     <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 flex-wrap">
-                            <h3 className="text-lg font-bold text-slate-800">{contract.tenant_name}</h3>
-                            <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border shadow-sm ${cfg.bg} ${cfg.color} ${cfg.border}`}>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                            <h3 className="text-base font-semibold text-slate-900">{contract.tenant_name}</h3>
+                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-md border ${cfg.bg} ${cfg.color} ${cfg.border}`}>
                                 {cfg.icon({ className: 'w-3.5 h-3.5 shrink-0' })} {cfg.label}
                             </span>
                             {isSaving && (
-                                <span className="text-[11px] font-medium text-slate-400 animate-pulse bg-slate-100 px-2 py-1 rounded-full">
+                                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">
                                     กำลังบันทึก...
                                 </span>
                             )}
                             {currentIntention === 'not_renew' && (contract.move_end_date || contract.main_end_date) && (
-                                <span className="text-xs font-semibold text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-200">
+                                <span className="text-xs font-medium text-red-700 bg-red-50 px-2.5 py-0.5 rounded-md border border-red-200/70 tabular-nums">
                                     ย้ายออก: {formatDateTH(contract.move_end_date || contract.main_end_date)}
                                 </span>
                             )}
                         </div>
 
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
                             {room && (
                                 <span className="flex items-center gap-1.5">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 opacity-70">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-slate-400" aria-hidden="true">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75H21m-3.75 3.75H21" />
                                     </svg>
                                     {room.room_type || '-'} · {room.kitchen_type || '-'} · ชั้น {room.floor || '-'}
@@ -620,25 +620,25 @@ export default function RenewalCheckPage() {
                             )}
                         </div>
 
-                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 tabular-nums">
                             <span className="flex items-center gap-1.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 opacity-70">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-slate-400" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
                                 </svg>
                                 {formatDateTH(contract.contract_start_date)} → {formatDateTH(contract.contract_end_date)}
                             </span>
-                            <span className={`font-bold px-2 py-0.5 rounded-md ${days < 0 ? 'bg-red-50 text-red-600' :
-                                days <= 30 ? 'bg-orange-50 text-orange-600' :
-                                    days <= 60 ? 'bg-amber-50 text-amber-600' :
-                                        'bg-blue-50 text-blue-600'
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-md ${days < 0 ? 'bg-red-50 text-red-700' :
+                                days <= 30 ? 'bg-orange-50 text-orange-700' :
+                                    days <= 60 ? 'bg-amber-50 text-amber-800' :
+                                        'bg-slate-100 text-slate-700'
                                 }`}>
-                                {days < 0 ? `เลยกำหนด ${Math.abs(days)} วัน` : days === 0 ? 'หมดวันนี้!' : `เหลืออีก ${days} วัน`}
+                                {days < 0 ? `เลยกำหนด ${Math.abs(days)} วัน` : days === 0 ? 'หมดวันนี้' : `เหลืออีก ${days} วัน`}
                             </span>
                         </div>
 
                         {intention?.note && (
-                            <div className="mt-3 text-sm text-slate-600 bg-slate-50/80 rounded-xl px-4 py-2.5 border border-slate-100 relative before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-slate-300 before:rounded-r-md flex items-start gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 mt-0.5 text-slate-400 shrink-0">
+                            <div className="mt-2.5 text-sm text-slate-600 bg-slate-50 rounded-lg px-3.5 py-2 border border-slate-200/70 border-l-2 border-l-slate-400 flex items-start gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
                                 </svg>
                                 <span>{intention.note}</span>
@@ -648,7 +648,7 @@ export default function RenewalCheckPage() {
                 </div>
 
                 {/* Bottom row: action buttons */}
-                <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100 mt-1">
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
                     {userCanEdit ? (
                         <>
                             {(['not_asked', 'pending', 'renew', 'renew_no_room', 'not_renew'] as Intention[]).map((action) => {
@@ -657,12 +657,12 @@ export default function RenewalCheckPage() {
 
                                 let activeClasses = "";
                                 if (isCurrent) {
-                                    if (action === 'pending' || action === 'not_asked') activeClasses = "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-200";
-                                    if (action === 'renew') activeClasses = "bg-emerald-500 text-white border-emerald-500 shadow-md shadow-emerald-200";
-                                    if (action === 'renew_no_room') activeClasses = "bg-sky-500 text-white border-sky-500 shadow-md shadow-sky-200";
-                                    if (action === 'not_renew') activeClasses = "bg-red-500 text-white border-red-500 shadow-md shadow-red-200";
+                                    if (action === 'pending' || action === 'not_asked') activeClasses = "bg-amber-600 text-white border-amber-600";
+                                    if (action === 'renew') activeClasses = "bg-emerald-600 text-white border-emerald-600";
+                                    if (action === 'renew_no_room') activeClasses = "bg-sky-600 text-white border-sky-600";
+                                    if (action === 'not_renew') activeClasses = "bg-red-600 text-white border-red-600";
                                 } else {
-                                    activeClasses = `bg-white text-slate-500 border-slate-200 ${actionCfg.btnHover}`;
+                                    activeClasses = `bg-white text-slate-600 border-slate-200 ${actionCfg.btnHover}`;
                                 }
 
                                 return (
@@ -684,7 +684,7 @@ export default function RenewalCheckPage() {
                                                 }
                                             }
                                         }}
-                                        className={`inline-flex items-center justify-center gap-1.5 flex-1 min-w-[105px] px-3 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all duration-200 ${activeClasses} disabled:opacity-50 disabled:cursor-not-allowed`}
+                                        className={`inline-flex items-center justify-center gap-1.5 flex-1 min-w-[105px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer ${activeClasses} disabled:opacity-50 disabled:cursor-not-allowed`}
                                     >
                                         {actionCfg.icon({ className: 'w-4 h-4 shrink-0' })}
                                         <span>{actionCfg.label}</span>
@@ -699,10 +699,10 @@ export default function RenewalCheckPage() {
                                     setNoteModal({ contractId: contract.id, roomId: contract.main_room_id, tenantName: contract.tenant_name, currentNote: intention?.note || '' });
                                     setNoteInput(intention?.note || '');
                                 }}
-                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border-2 border-slate-200 text-slate-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 disabled:opacity-50"
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:border-[#0A2647]/40 hover:text-[#0A2647] hover:bg-slate-50 transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                                 title="เพิ่มหมายเหตุ"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
                                 </svg>
                                 <span>หมายเหตุ</span>
@@ -722,10 +722,10 @@ export default function RenewalCheckPage() {
                                         setEditMoveOutDate(contract.move_end_date || contract.main_end_date || '');
                                         setEditMoveOutDateError(null);
                                     }}
-                                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border-2 border-red-200 text-red-500 hover:border-red-400 hover:text-red-600 hover:bg-red-50 transition-all duration-200 disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                                     title="แก้ไขวันที่ย้ายออก"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
                                     </svg>
                                     <span>แก้ไขวันที่ย้าย</span>
@@ -733,7 +733,7 @@ export default function RenewalCheckPage() {
                             )}
                         </>
                     ) : (
-                        <div className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${cfg.bg} ${cfg.color} ${cfg.border}`}>
+                        <div className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md border ${cfg.bg} ${cfg.color} ${cfg.border}`}>
                             {cfg.icon({ className: 'w-3.5 h-3.5 shrink-0' })} {cfg.label}
                         </div>
                     )}
@@ -745,17 +745,17 @@ export default function RenewalCheckPage() {
     const renderGroup = (title: string, icon: React.ReactNode, color: string, list: any[]) => {
         if (list.length === 0) return null;
         return (
-            <div className="mb-10">
-                <div className={`flex items-center gap-3 mb-5`}>
-                    <div className="w-8 h-8 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center">
+            <div className="mb-8">
+                <div className="flex items-center gap-2.5 mb-4">
+                    <div className="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center">
                         {icon}
                     </div>
-                    <h2 className={`text-lg font-bold ${color}`}>{title}</h2>
-                    <span className="text-xs text-slate-500 font-semibold bg-white border border-slate-200 px-2.5 py-1 rounded-full shadow-sm">
+                    <h2 className={`text-base font-semibold ${color}`}>{title}</h2>
+                    <span className="text-xs text-slate-600 font-medium bg-white border border-slate-200 px-2.5 py-0.5 rounded-md tabular-nums">
                         {list.length} รายการ
                     </span>
                 </div>
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3">
                     {list.map((c, idx) => renderContractCard(c, idx + 1))}
                 </div>
             </div>
@@ -763,78 +763,77 @@ export default function RenewalCheckPage() {
     };
 
     return (
-        <div className="min-h-full flex flex-col bg-transparent">
-            <div className="flex-1 p-8 md:p-10 max-w-7xl mx-auto w-full">
+        <div className="min-h-full flex flex-col">
+            <div className="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
                 {/* Stats */}
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 mb-8">
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                     {[
-                        { 
-                            label: 'ใกล้หมดทั้งหมด', 
-                            value: stats.total, 
+                        {
+                            label: 'ใกล้หมดทั้งหมด',
+                            value: stats.total,
                             icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 0A48.536 48.536 0 0 1 12 3m0 0c-1.135 0-2.098.845-2.192 1.976a48.414 48.414 0 0 0-.123 1.829V16.5A2.25 2.25 0 0 0 12 18.75h.75m-3-15h.008v.008H9.75v-.008Zm0 3h.008v.008H9.75V6.75Z" />
                                 </svg>
-                            ), 
-                            iconBg: 'bg-slate-100 text-slate-600' 
+                            ),
+                            iconBg: 'bg-slate-100 text-[#0A2647] border-slate-200/70'
                         },
-                        // 👇 เพิ่มบรรทัดนี้เข้าไป
-                        { label: 'ยังไม่สอบถาม', value: stats.notAsked, icon: intentionConfig.not_asked.icon({ className: 'w-6 h-6' }), iconBg: 'bg-slate-100 text-slate-700' },
-                        { label: 'รอตอบกลับ', value: stats.pending, icon: intentionConfig.pending.icon({ className: 'w-6 h-6' }), iconBg: 'bg-amber-100 text-amber-600' },
-                        { label: 'ต่อสัญญา', value: stats.renew, icon: intentionConfig.renew.icon({ className: 'w-6 h-6' }), iconBg: 'bg-emerald-100 text-emerald-600' },
-                        { label: 'ไม่ต่อสัญญา', value: stats.notRenew, icon: intentionConfig.not_renew.icon({ className: 'w-6 h-6' }), iconBg: 'bg-red-100 text-red-600' },
+                        { label: 'ยังไม่สอบถาม', value: stats.notAsked, icon: intentionConfig.not_asked.icon({ className: 'w-5 h-5' }), iconBg: 'bg-slate-100 text-slate-700 border-slate-200/70' },
+                        { label: 'รอตอบกลับ', value: stats.pending, icon: intentionConfig.pending.icon({ className: 'w-5 h-5' }), iconBg: 'bg-amber-50 text-amber-700 border-amber-200/70' },
+                        { label: 'ต่อสัญญา', value: stats.renew, icon: intentionConfig.renew.icon({ className: 'w-5 h-5' }), iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+                        { label: 'ไม่ต่อสัญญา', value: stats.notRenew, icon: intentionConfig.not_renew.icon({ className: 'w-5 h-5' }), iconBg: 'bg-red-50 text-red-600 border-red-200/70' },
                     ].map(s => (
-                        <div key={s.label} className="bg-white rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-50 flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
-                            <div className={`w-14 h-14 rounded-2xl ${s.iconBg} flex items-center justify-center shrink-0 shadow-sm`}>{s.icon}</div>
+                        <div key={s.label} className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
+                            <div className={`w-11 h-11 rounded-xl border ${s.iconBg} flex items-center justify-center shrink-0`}>{s.icon}</div>
                             <div>
-                                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">{s.label}</p>
-                                <p className="text-2xl font-bold text-[#0A2647]">{s.value} <span className="text-xs font-medium text-slate-500">รายการ</span></p>
+                                <p className="text-xs font-medium text-slate-500 mb-0.5">{s.label}</p>
+                                <p className="text-2xl font-semibold text-[#0A2647] tabular-nums">{s.value} <span className="text-xs font-normal text-slate-500">รายการ</span></p>
                             </div>
                         </div>
                     ))}
                 </div>
 
                 {/* Header Filters */}
-                <div className="grid gap-3 lg:grid-cols-[minmax(260px,420px)_1fr] mb-4">
-                    <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2 border border-slate-100 shadow-sm">
-                        <span className="text-sm font-semibold text-slate-600 px-2">แสดงสัญญาที่หมดภายใน:</span>
-                            <select
-                                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-[#4F81FF]/30 cursor-pointer transition-all"
-                                value={monthsAhead}
-                                onChange={e => setMonthsAhead(e.target.value)}
-                            >
-                                <option value="1">1 เดือน</option>
-                                <option value="2">2 เดือน</option>
-                                <option value="3">3 เดือน</option>
-                                <option value="4">4 เดือน</option>
-                                <option value="6">6 เดือน</option>
-                                <option value="all">ทั้งหมด</option>
-                            </select>
+                <div className="grid gap-3 lg:grid-cols-[minmax(260px,420px)_1fr]">
+                    <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-xs">
+                        <span className="text-xs font-medium text-slate-600 px-2">แสดงสัญญาที่หมดภายใน:</span>
+                        <select
+                            className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 cursor-pointer transition-colors"
+                            value={monthsAhead}
+                            onChange={e => setMonthsAhead(e.target.value)}
+                        >
+                            <option value="1">1 เดือน</option>
+                            <option value="2">2 เดือน</option>
+                            <option value="3">3 เดือน</option>
+                            <option value="4">4 เดือน</option>
+                            <option value="6">6 เดือน</option>
+                            <option value="all">ทั้งหมด</option>
+                        </select>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-white rounded-2xl p-2 border border-slate-100 shadow-sm">
-                        <span className="text-sm font-semibold text-slate-600 pl-2">ค้นหา</span>
+                    <div className="flex items-center gap-2.5 bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-xs">
+                        <span className="text-xs font-medium text-slate-600 pl-2">ค้นหา</span>
                         <input
                             type="search"
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
                             placeholder="ค้นหาห้องหรือชื่อผู้เช่า"
-                            className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20"
+                            className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 outline-none focus:border-[#0A2647]/40 focus:ring-2 focus:ring-[#0A2647]/25 transition-colors"
                         />
                     </div>
                 </div>
 
                 {/* Intention Filter */}
-                <div className="flex flex-wrap gap-2 bg-white rounded-2xl p-2 border border-slate-100 shadow-sm">
+                <div className="flex flex-wrap gap-2 bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-xs">
                     {[
-                        { 
-                            value: 'all' as const, 
-                            label: 'ทั้งหมด', 
+                        {
+                            value: 'all' as const,
+                            label: 'ทั้งหมด',
                             icon: (
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 0A48.536 48.536 0 0 1 12 3m0 0c-1.135 0-2.098.845-2.192 1.976a48.414 48.414 0 0 0-.123 1.829V16.5A2.25 2.25 0 0 0 12 18.75h.75m-3-15h.008v.008H9.75v-.008Zm0 3h.008v.008H9.75V6.75Z" />
                                 </svg>
-                            ) 
+                            )
                         },
                         { value: 'not_asked' as const, label: 'ยังไม่สอบถาม', icon: intentionConfig.not_asked.icon({ className: 'w-4 h-4' }) },
                         { value: 'pending' as const, label: 'รอตอบกลับ', icon: intentionConfig.pending.icon({ className: 'w-4 h-4' }) },
@@ -848,10 +847,10 @@ export default function RenewalCheckPage() {
                                 key={filter.value}
                                 type="button"
                                 onClick={() => setIntentionFilter(filter.value)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 cursor-pointer ${
                                     isActive
-                                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 border-2 border-blue-600'
-                                        : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-blue-400 hover:text-blue-600'
+                                        ? 'bg-[#0A2647] text-white border-[#0A2647]'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                                 }`}
                             >
                                 {filter.icon}
@@ -862,41 +861,40 @@ export default function RenewalCheckPage() {
                 </div>
 
                 {/* Main Content Area */}
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-slate-600 px-2">มุมมอง:</span>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-slate-500 px-1">มุมมอง:</span>
                         <button
                             type="button"
                             onClick={() => setViewMode('byMonth')}
-                            className={`px-3 py-2 rounded-xl text-sm font-semibold ${viewMode === 'byMonth' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${viewMode === 'byMonth' ? 'bg-[#0A2647] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
                         >แยกเดือน</button>
                         <button
                             type="button"
                             onClick={() => setViewMode('byRoom')}
-                            className={`px-3 py-2 rounded-xl text-sm font-semibold ${viewMode === 'byRoom' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${viewMode === 'byRoom' ? 'bg-[#0A2647] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
                         >เรียงตามห้อง</button>
                     </div>
-                    <div className="text-sm text-slate-500">แสดง {expiringContracts.length} รายการ</div>
+                    <div className="text-xs font-medium text-slate-500 tabular-nums">แสดง {expiringContracts.length} รายการ</div>
                 </div>
 
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center p-33 space-y-4">
-                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-blue-600"></div>
-                        <p className="text-slate-400 font-medium animate-pulse">กำลังโหลดข้อมูล...</p>
+                    <div className="min-h-[40vh] flex items-center justify-center">
+                        <div className="w-8 h-8 border-2 border-[#0A2647]/20 border-t-[#0A2647] rounded-full animate-spin" aria-label="กำลังโหลด"></div>
                     </div>
                 ) : expiringContracts.length === 0 ? (
-                    <div className="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-20 text-center flex flex-col items-center">
-                        <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center text-blue-500 mb-6">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-12 h-12">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 21l-.813-5.096L3 15l5.096-.813L9 9l.813 5.187L15 15l-5.187.904ZM18.063 5.25l-.563 3.5-3.5.563 3.5.562.563 3.5 3.5-3.5.562-.563-3.5-.563-.562-3.5Zm-11.25 1.5-.313 2.125-2.125.313 2.125.312.313 2.125 2.125-2.125.312-.313-2.125-.313-.312-2.125Z" />
+                    <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-16 text-center flex flex-col items-center">
+                        <div className="w-12 h-12 bg-slate-100 border border-slate-200/70 rounded-xl flex items-center justify-center text-slate-400 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
                             </svg>
                         </div>
-                        <p className="font-extrabold text-2xl text-slate-800">ไม่มีสัญญาที่ใกล้หมดในช่วงนี้</p>
-                        <p className="text-slate-500 mt-2">ลองเปลี่ยนช่วงเวลาค้นหาด้านบน เพื่อดูสัญญาในอนาคต</p>
+                        <p className="font-semibold text-base text-slate-800">ไม่มีสัญญาที่ใกล้หมดในช่วงนี้</p>
+                        <p className="text-sm text-slate-500 mt-1">ลองเปลี่ยนช่วงเวลาค้นหาด้านบน เพื่อดูสัญญาในอนาคต</p>
                     </div>
                 ) : (
                     viewMode === 'byRoom' ? (
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                             {expiringContracts.map((c, idx) => renderContractCard(c, idx + 1))}
                         </div>
                     ) : (
@@ -905,12 +903,12 @@ export default function RenewalCheckPage() {
                                 const [year, month] = b.key.split('-');
                                 const monthLabel = new Date(Number(year), Number(month) - 1, 1).toLocaleString('th-TH', { year: 'numeric', month: 'short' });
                                 return (
-                                    <div key={b.key} className="mb-8">
-                                        <div className={`flex items-center gap-3 mb-4`}>
-                                            <h2 className={`text-lg font-bold text-slate-800`}>{monthLabel}</h2>
-                                            <span className="text-xs text-slate-500 font-semibold bg-white border border-slate-200 px-2.5 py-1 rounded-full shadow-sm">{b.items.length} รายการ</span>
+                                    <div key={b.key} className="space-y-3">
+                                        <div className="flex items-center gap-2.5">
+                                            <h2 className="text-base font-semibold text-slate-800">{monthLabel}</h2>
+                                            <span className="text-xs text-slate-600 font-medium bg-white border border-slate-200 px-2.5 py-0.5 rounded-md tabular-nums">{b.items.length} รายการ</span>
                                         </div>
-                                        <div className="flex flex-col gap-4">
+                                        <div className="flex flex-col gap-3">
                                             {b.items.map((c, idx) => renderContractCard(c, idx + 1))}
                                         </div>
                                     </div>
@@ -923,22 +921,22 @@ export default function RenewalCheckPage() {
 
             {/* Confirm Modal */}
             {confirmModal && (
-                <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden scale-in-95 duration-200">
-                        <div className="p-8 text-center">
-                            <div className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-5 ${intentionConfig[confirmModal.intention].bg} ${intentionConfig[confirmModal.intention].color}`}>
-                                {intentionConfig[confirmModal.intention].icon({ className: 'w-10 h-10' })}
+                <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl w-full max-w-sm shadow-lg border border-slate-200 overflow-hidden">
+                        <div className="p-6 text-center">
+                            <div className={`w-12 h-12 rounded-xl border mx-auto flex items-center justify-center mb-4 ${intentionConfig[confirmModal.intention].bg} ${intentionConfig[confirmModal.intention].color} ${intentionConfig[confirmModal.intention].border}`}>
+                                {intentionConfig[confirmModal.intention].icon({ className: 'w-6 h-6' })}
                             </div>
-                            <h2 className="text-xl font-bold text-slate-800 mb-2">ยืนยันการเปลี่ยนสถานะ</h2>
+                            <h2 className="text-base font-semibold text-[#0A2647] mb-1.5">ยืนยันการเปลี่ยนสถานะ</h2>
                             <p className="text-slate-500 text-sm leading-relaxed">
-                                คุณต้องการเปลี่ยนสถานะของห้อง <br />
-                                <span className="font-bold text-slate-700">{confirmModal.tenantName}</span> <br />
-                                เป็น <span className={`font-bold ${intentionConfig[confirmModal.intention].color}`}>"{intentionConfig[confirmModal.intention].label}"</span> ใช่หรือไม่?
+                                เปลี่ยนสถานะของ <span className="font-semibold text-slate-800">{confirmModal.tenantName}</span>
+                                <br />
+                                เป็น <span className={`font-semibold ${intentionConfig[confirmModal.intention].color}`}>&ldquo;{intentionConfig[confirmModal.intention].label}&rdquo;</span>
                             </p>
                         </div>
                         {confirmModal.intention === 'not_renew' && (
-                            <div className="px-8 pb-4 pt-2">
-                                <label className="block text-left text-sm font-semibold text-slate-700 mb-2">วันที่คาดว่าจะย้ายออก</label>
+                            <div className="px-6 pb-4">
+                                <label className="block text-left text-xs font-medium text-slate-700 mb-1.5">วันที่คาดว่าจะย้ายออก</label>
                                 <input
                                     type="date"
                                     value={notRenewMoveOutDate}
@@ -946,25 +944,25 @@ export default function RenewalCheckPage() {
                                         setNotRenewMoveOutDate(e.target.value);
                                         setNotRenewDateError(null);
                                     }}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-200"
+                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-200"
                                     min="2000-01-01"
                                 />
-                                <p className="mt-2 text-xs text-slate-500">
+                                <p className="mt-1.5 text-xs text-slate-500 tabular-nums">
                                     วันที่ต้องไม่เกินวันที่สัญญาสิ้นสุด ({formatDateTH(getContractById(confirmModal.contractId)?.contract_end_date || getContractById(confirmModal.contractId)?.main_end_date || getContractById(confirmModal.contractId)?.move_end_date || '')})
                                 </p>
                                 {notRenewDateError && (
-                                    <p className="mt-2 text-xs text-red-600 font-semibold">{notRenewDateError}</p>
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium">{notRenewDateError}</p>
                                 )}
                             </div>
                         )}
-                        <div className="p-4 bg-slate-50 border-t border-slate-100 flex gap-3">
+                        <div className="px-6 py-4 bg-slate-50/70 border-t border-slate-200/80 flex gap-3">
                             <button
                                 type="button"
                                 onClick={() => {
                                     setConfirmModal(null);
                                     setNotRenewDateError(null);
                                 }}
-                                className="flex-1 px-4 py-3 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors"
+                                className="flex-1 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                             >
                                 ยกเลิก
                             </button>
@@ -1015,10 +1013,10 @@ export default function RenewalCheckPage() {
                                     // Other intentions: upsert immediately
                                     upsertIntention(confirmModal.contractId, confirmModal.roomId, confirmModal.tenantName, confirmModal.intention);
                                 }}
-                                className={`flex-1 px-4 py-3 text-sm font-bold text-white rounded-xl shadow-lg transition-colors ${confirmModal.intention === 'renew' ? 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/30' :
-                                    confirmModal.intention === 'renew_no_room' ? 'bg-sky-500 hover:bg-sky-600 shadow-sky-500/30' :
-                                        confirmModal.intention === 'not_renew' ? 'bg-red-500 hover:bg-red-600 shadow-red-500/30' :
-                                            'bg-amber-500 hover:bg-amber-600 shadow-amber-500/30'
+                                className={`flex-1 px-4 py-2.5 text-xs font-medium text-white rounded-lg transition-colors cursor-pointer ${confirmModal.intention === 'renew' ? 'bg-emerald-600 hover:bg-emerald-700' :
+                                    confirmModal.intention === 'renew_no_room' ? 'bg-sky-600 hover:bg-sky-700' :
+                                        confirmModal.intention === 'not_renew' ? 'bg-red-600 hover:bg-red-700' :
+                                            'bg-amber-600 hover:bg-amber-700'
                                     }`}
                             >
                                 ยืนยัน
@@ -1030,36 +1028,41 @@ export default function RenewalCheckPage() {
 
             {/* Note Modal */}
             {noteModal && (
-                <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[2rem] w-full max-w-md shadow-2xl overflow-hidden">
-                        <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl w-full max-w-md shadow-lg border border-slate-200 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center bg-slate-50/70">
                             <div>
-                                <h2 className="text-lg font-bold text-slate-800">เพิ่มหมายเหตุ</h2>
-                                <p className="text-sm font-medium text-slate-500 mt-0.5">{noteModal.tenantName}</p>
+                                <h2 className="text-base font-semibold text-[#0A2647]">เพิ่มหมายเหตุ</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">{noteModal.tenantName}</p>
                             </div>
                             <button
                                 onClick={() => setNoteModal(null)}
-                                className="text-slate-400 hover:text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm"
-                            >✕</button>
+                                aria-label="ปิดหน้าต่าง"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
-                        <div className="p-8 space-y-6">
+                        <div className="p-6 space-y-5">
                             <textarea
                                 rows={4}
-                                className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-800 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all resize-none"
-                                placeholder="เช่น ลูกบ้านบอกว่าจะตัดสินใจอีกครั้งปลายเดือน..."
+                                className="w-full bg-white border border-slate-200 rounded-lg p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors resize-none"
+                                placeholder="เช่น ลูกบ้านบอกว่าจะตัดสินใจอีกครั้งปลายเดือน"
                                 value={noteInput}
                                 onChange={e => setNoteInput(e.target.value)}
                             />
-                            <div className="flex gap-3 pt-2">
+                            <div className="flex gap-3">
                                 <button
                                     type="button"
                                     onClick={() => setNoteModal(null)}
-                                    className="flex-1 px-5 py-3.5 text-sm font-bold text-slate-600 bg-white border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-all"
+                                    className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                                 >ยกเลิก</button>
                                 <button
                                     type="button"
                                     onClick={handleSaveNote}
-                                    className="flex-1 px-5 py-3.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-600/30 transition-all"
+                                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-[#0A2647] rounded-lg hover:bg-[#133863] transition-colors cursor-pointer"
                                 >บันทึกหมายเหตุ</button>
                             </div>
                         </div>
@@ -1069,12 +1072,12 @@ export default function RenewalCheckPage() {
 
             {/* Edit Move Out Date Modal */}
             {editMoveOutDateModal && (
-                <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[2rem] w-full max-w-md shadow-2xl overflow-hidden">
-                        <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-red-50/50">
+                <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl w-full max-w-md shadow-lg border border-slate-200 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center bg-slate-50/70">
                             <div>
-                                <h2 className="text-lg font-bold text-slate-800">แก้ไขวันที่ย้ายออก</h2>
-                                <p className="text-sm font-medium text-slate-500 mt-0.5">วันที่ออกจากห้อง</p>
+                                <h2 className="text-base font-semibold text-[#0A2647]">แก้ไขวันที่ย้ายออก</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">วันที่ออกจากห้อง</p>
                             </div>
                             <button
                                 onClick={() => {
@@ -1082,12 +1085,17 @@ export default function RenewalCheckPage() {
                                     setEditMoveOutDate('');
                                     setEditMoveOutDateError(null);
                                 }}
-                                className="text-slate-400 hover:text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm"
-                            >✕</button>
+                                aria-label="ปิดหน้าต่าง"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
-                        <div className="p-8 space-y-4">
+                        <div className="p-6 space-y-5">
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">วันที่คาดว่าจะย้ายออก</label>
+                                <label className="block text-xs font-medium text-slate-700 mb-1.5">วันที่คาดว่าจะย้ายออก</label>
                                 <input
                                     type="date"
                                     value={editMoveOutDate}
@@ -1095,17 +1103,17 @@ export default function RenewalCheckPage() {
                                         setEditMoveOutDate(e.target.value);
                                         setEditMoveOutDateError(null);
                                     }}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-200"
+                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-200"
                                     min="2000-01-01"
                                 />
-                                <p className="mt-2 text-xs text-slate-500">
+                                <p className="mt-1.5 text-xs text-slate-500 tabular-nums">
                                     วันที่ต้องไม่เกินวันที่สัญญาสิ้นสุด ({formatDateTH(editMoveOutDateModal.maxDate)})
                                 </p>
                                 {editMoveOutDateError && (
-                                    <p className="mt-2 text-xs text-red-600 font-semibold">{editMoveOutDateError}</p>
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium">{editMoveOutDateError}</p>
                                 )}
                             </div>
-                            <div className="flex gap-3 pt-4">
+                            <div className="flex gap-3">
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -1113,7 +1121,7 @@ export default function RenewalCheckPage() {
                                         setEditMoveOutDate('');
                                         setEditMoveOutDateError(null);
                                     }}
-                                    className="flex-1 px-5 py-3.5 text-sm font-bold text-slate-600 bg-white border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-all"
+                                    className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                                 >ยกเลิก</button>
                                 <button
                                     type="button"
@@ -1129,7 +1137,7 @@ export default function RenewalCheckPage() {
                                         }
                                         handleSaveMoveOutDate();
                                     }}
-                                    className="flex-1 px-5 py-3.5 text-sm font-bold text-white bg-red-600 rounded-xl hover:bg-red-700 shadow-lg shadow-red-600/30 transition-all"
+                                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors cursor-pointer"
                                 >บันทึกวันที่</button>
                             </div>
                         </div>

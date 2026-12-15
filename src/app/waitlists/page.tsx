@@ -456,190 +456,197 @@ export default function BookingsPage() {
     };
 
     return (
-        <div className="min-h-full flex flex-col bg-transparent" style={{ fontFamily: "'K2D', sans-serif" }}>
+        <div className="min-h-full flex flex-col">
             {/* Content Area */}
-            <div className="flex-1 p-8 md:p-10">
-                <div className="flex justify-between items-end mb-8">
-                
+            <div className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-semibold text-[#0A2647] tracking-tight">จองไม่ระบุห้อง</h1>
+                        <p className="text-sm text-slate-500 mt-1">จัดการคิวลูกค้าที่รอจัดสรรห้องพักตามเงื่อนไขที่ต้องการ</p>
+                    </div>
                     {isEditable && (
-                        <button onClick={handleAddNew} className="bg-[#4F81FF] hover:bg-[#3D6CE5] text-white px-6 py-3 rounded-2xl font-medium shadow-lg shadow-blue-500/25 flex items-center gap-2 transition-all active:scale-95">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+                        <button
+                            onClick={handleAddNew}
+                            className="self-start sm:self-auto bg-[#0A2647] hover:bg-[#133863] text-white px-4 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2647]/30"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                             เพิ่มรายการจอง
                         </button>
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-                    <div className="bg-white rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-50 flex items-center gap-5">
-                        <div className="w-14 h-14 bg-blue-50 text-[#4F81FF] rounded-2xl flex items-center justify-center shadow-inner">
-                            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center gap-4">
+                        <div className="w-11 h-11 bg-slate-100 text-[#0A2647] border border-slate-200/70 rounded-xl flex items-center justify-center shrink-0">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 0A48.536 48.536 0 0 1 12 3m0 0c-1.135 0-2.098.845-2.192 1.976a48.414 48.414 0 0 0-.123 1.829V16.5A2.25 2.25 0 0 0 12 18.75h.75m-3-15h.008v.008H9.75v-.008Zm0 3h.008v.008H9.75V6.75Z" /></svg>
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">คิวรอจัดสรร</p>
-                            <p className="text-2xl font-bold text-[#0A2647]">{filteredItems.length} <span className="text-sm font-medium text-slate-500">รายการ</span></p>
+                            <p className="text-xs font-medium text-slate-500 mb-0.5">คิวรอจัดสรร</p>
+                            <p className="text-2xl font-semibold text-[#0A2647] tabular-nums">{filteredItems.length} <span className="text-sm font-normal text-slate-500">รายการ</span></p>
                         </div>
                     </div>
                 </div>
 
-                <h2 className="text-lg font-bold text-[#0A2647] mb-4">รายการล่าสุด</h2>
+                <div className="space-y-3">
+                    <h2 className="text-base font-semibold text-[#0A2647]">รายการล่าสุด</h2>
 
-                <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm grid grid-cols-1 lg:grid-cols-[repeat(6,minmax(0,1fr))] gap-3 mb-6 items-center">
-                    <div className="flex items-center gap-3 col-span-2 lg:col-span-2">
-                        <label className="text-sm font-bold text-slate-600 whitespace-nowrap">ประเภทห้อง</label>
-                        <select value={filterRoomType} onChange={(e) => setFilterRoomType(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#4F81FF]/50 transition-all">
-                            <option value="">ทุกประเภทห้อง</option>
-                            {uniqueRoomTypes.map((type, i) => (
-                                <option key={i} value={type}>{type}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="flex items-center gap-3 col-span-1 lg:col-span-1">
-                        <label className="text-sm font-bold text-slate-600">ครัว</label>
-                        <select value={filterKitchen} onChange={(e) => setFilterKitchen(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#4F81FF]/50 transition-all">
-                            <option value="">ทุกประเภทครัว</option>
-                            {uniqueKitchens.map((kitchen, i) => (
-                                <option key={i} value={kitchen}>{kitchen}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="flex items-center gap-3 col-span-1 lg:col-span-1">
-                        <label className="text-sm font-bold text-slate-600">ทิศ</label>
-                        <select value={filterView} onChange={(e) => setFilterView(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#4F81FF]/50 transition-all">
-                            <option value="">ทุกทิศ (View)</option>
-                            {uniqueViews.map((view, i) => (
-                                <option key={i} value={view}>{view}</option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div className="flex items-center gap-2.5">
+                                <label className="text-xs font-medium text-slate-600 whitespace-nowrap">ประเภทห้อง</label>
+                                <select value={filterRoomType} onChange={(e) => setFilterRoomType(e.target.value)} className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors">
+                                    <option value="">ทุกประเภทห้อง</option>
+                                    {uniqueRoomTypes.map((type, i) => (
+                                        <option key={i} value={type}>{type}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <label className="text-xs font-medium text-slate-600 whitespace-nowrap">ครัว</label>
+                                <select value={filterKitchen} onChange={(e) => setFilterKitchen(e.target.value)} className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors">
+                                    <option value="">ทุกประเภทครัว</option>
+                                    {uniqueKitchens.map((kitchen, i) => (
+                                        <option key={i} value={kitchen}>{kitchen}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <label className="text-xs font-medium text-slate-600 whitespace-nowrap">ทิศ</label>
+                                <select value={filterView} onChange={(e) => setFilterView(e.target.value)} className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 outline-none w-full cursor-pointer focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors">
+                                    <option value="">ทุกทิศ</option>
+                                    {uniqueViews.map((view, i) => (
+                                        <option key={i} value={view}>{view}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
 
-                <div className="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm flex flex-col md:flex-row items-start md:items-center gap-4 mb-6">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-1 w-full">
-                        <label className="text-sm font-bold text-slate-600 whitespace-nowrap">ค้นหา</label>
-                        <input
-                            type="text"
-                            className="w-full sm:max-w-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#4F81FF]/50 focus:bg-white transition-all"
-                            placeholder="ค้นหาชื่อหรือเลขคิว"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
+                        <div className="pt-3 border-t border-slate-100 flex flex-col md:flex-row items-start md:items-center gap-3">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 flex-1 w-full">
+                                <label className="text-xs font-medium text-slate-600 whitespace-nowrap">ค้นหา</label>
+                                <input
+                                    type="text"
+                                    className="w-full sm:max-w-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors"
+                                    placeholder="ค้นหาชื่อหรือเลขคิว"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
 
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                        <label className="text-sm font-bold text-slate-600 whitespace-nowrap">วันที่เริ่มสัญญา</label>
-                        <input
-                            type="date"
-                            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#4F81FF]/50 transition-all cursor-pointer"
-                            value={startDate ?? ''}
-                            onChange={e => {
-                                const v = e.target.value;
-                                if (!v) return setStartDate(null);
-                                const [y, m] = v.split('-');
-                                setStartDate(`${y}-${m}-01`);
-                            }}
-                        />
-                        <button
-                            type="button"
-                            onClick={() => { setStartDate(null); }}
-                            className="bg-white text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-sm transition-colors font-medium"
-                        >ล้าง</button>
-                    </div>
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <label className="text-xs font-medium text-slate-600 whitespace-nowrap">วันที่เริ่มสัญญา</label>
+                                <input
+                                    type="date"
+                                    className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 transition-colors cursor-pointer"
+                                    value={startDate ?? ''}
+                                    onChange={e => {
+                                        const v = e.target.value;
+                                        if (!v) return setStartDate(null);
+                                        const [y, m] = v.split('-');
+                                        setStartDate(`${y}-${m}-01`);
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => { setStartDate(null); }}
+                                    className="bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg text-xs transition-colors font-medium cursor-pointer"
+                                >ล้าง</button>
+                            </div>
 
-                    <div className="ml-auto text-sm text-slate-500 font-medium">
-                        {startDate ? formatDateDMY(startDate) : 'ยังไม่เลือกวันที่'}
+                            <div className="md:ml-auto text-xs text-slate-500 font-medium tabular-nums">
+                                {startDate ? formatDateDMY(startDate) : 'ยังไม่เลือกวันที่'}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {loading ? (
-                    <div className="flex justify-center p-20"><div className="animate-spin rounded-full h-10 w-10 border-b-4 border-[#4F81FF]"></div></div>
+                    <div className="min-h-[40vh] flex items-center justify-center">
+                        <div className="w-8 h-8 border-2 border-[#0A2647]/20 border-t-[#0A2647] rounded-full animate-spin" aria-label="กำลังโหลด"></div>
+                    </div>
                 ) : (
                     <div className="flex flex-col gap-3">
                         {filteredItems.map((item) => (
-                            <div key={item.id} className="bg-white rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_25px_-5px_rgba(0,0,0,0.06)] border border-slate-100 transition-all group">
+                            <div key={item.id} className="bg-white rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-5 shadow-xs hover:border-slate-300/80 border border-slate-200/80 transition-colors">
 
-                                <div className="w-12 h-12 rounded-2xl bg-[#4F81FF]/10 text-[#4F81FF] flex items-center justify-center shrink-0 font-bold text-lg hidden md:flex">
+                                <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200/70 text-[#0A2647] items-center justify-center shrink-0 font-semibold text-base tabular-nums hidden md:flex">
                                     {item.queue_number}
                                 </div>
 
                                 <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                                     <div className="md:col-span-3">
-                                        <h3 className="text-base font-bold text-slate-800">{item.name}</h3>
+                                        <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
                                         {item.special_request ? (
-                                            <span className="flex items-start text-xs text-amber-500 font-bold mt-1 whitespace-normal break-words">
-                                                {/* เพิ่ม shrink-0 เพื่อไม่ให้ไอคอนโดนบีบเบี้ยวเวลาข้อความยาว */}
-                                                <svg className="w-3.5 h-3.5 mr-1 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                            <span className="flex items-start text-xs text-amber-800 font-medium mt-1 whitespace-normal break-words">
+                                                <svg className="w-3.5 h-3.5 mr-1.5 shrink-0 mt-0.5 text-amber-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
                                                 </svg>
                                                 <span>{item.special_request}</span>
                                             </span>
                                         ) : (
-                                            <span className="text-xs text-slate-400 font-medium block mt-0.5">ไม่มีรีเควสพิเศษ</span>
+                                            <span className="text-xs text-slate-400 block mt-0.5">ไม่มีรีเควสพิเศษ</span>
                                         )}
                                     </div>
 
-                                    <div className="md:col-span-4 flex flex-wrap gap-2">
-                                        <span className="inline-flex items-center bg-violet-50 text-violet-600 border border-violet-200/60 text-xs px-3 py-1.5 rounded-lg font-bold">
-                                            <svg className="w-3.5 h-3.5 mr-1.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                                    <div className="md:col-span-4 flex flex-wrap gap-1.5">
+                                        <span className="inline-flex items-center bg-slate-50 text-slate-700 border border-slate-200/80 text-xs px-2.5 py-1 rounded-md font-medium">
                                             {item.room_type}
                                         </span>
-                                        <span className="inline-flex items-center bg-amber-50 text-amber-600 border border-amber-200/60 text-xs px-3 py-1.5 rounded-lg font-bold">
-                                            <svg className="w-3.5 h-3.5 mr-1.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path></svg>
+                                        <span className="inline-flex items-center bg-slate-50 text-slate-700 border border-slate-200/80 text-xs px-2.5 py-1 rounded-md font-medium">
                                             {item.kitchen_type}
                                         </span>
                                         {item.view_preference && (
-                                            <span className="inline-flex items-center bg-sky-50 text-sky-600 border border-sky-200/60 text-xs px-3 py-1.5 rounded-lg font-bold">
-                                                <svg className="w-3.5 h-3.5 mr-1.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                            <span className="inline-flex items-center bg-slate-50 text-slate-700 border border-slate-200/80 text-xs px-2.5 py-1 rounded-md font-medium">
                                                 {item.view_preference}
                                             </span>
                                         )}
                                         {item.bed_size && (
-                                            <span className="inline-flex items-center bg-teal-50 text-teal-600 border border-teal-200/60 text-xs px-3 py-1.5 rounded-lg font-bold">
-                                                <svg className="w-3.5 h-3.5 mr-1.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 11h18M3 15h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                            <span className="inline-flex items-center bg-slate-50 text-slate-700 border border-slate-200/80 text-xs px-2.5 py-1 rounded-md font-medium">
                                                 เตียง {item.bed_size}
                                             </span>
                                         )}
                                         {item.preferred_floors && item.preferred_floors.length > 0 && (
-                                            <span className="inline-flex items-center bg-rose-50 text-rose-600 border border-rose-200/60 text-xs px-3 py-1.5 rounded-lg font-bold">
-                                                <svg className="w-3.5 h-3.5 mr-1.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                            <span className="inline-flex items-center bg-slate-50 text-slate-700 border border-slate-200/80 text-xs px-2.5 py-1 rounded-md font-medium tabular-nums">
                                                 ชั้น {item.preferred_floors.join(', ')}
                                             </span>
                                         )}
                                     </div>
 
                                     <div className="md:col-span-2">
-                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">ค่าเช่าต่อเดือน</p>
-                                        <span className="text-xs font-extrabold text-[#4F81FF] bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-lg inline-block">
+                                        <p className="text-xs text-slate-500 font-medium mb-1">ค่าเช่าต่อเดือน</p>
+                                        <span className="text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-md inline-block tabular-nums">
                                             {item.monthly_rent ? `${item.monthly_rent.toLocaleString('th-TH')} บาท` : '-'}
                                         </span>
                                     </div>
 
                                     <div className="md:col-span-3">
-                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">ระยะเวลาสัญญา</p>
-                                        <p className="text-xs text-slate-700 font-semibold bg-slate-50 inline-block px-3 py-1.5 rounded-lg border border-slate-100">
+                                        <p className="text-xs text-slate-500 font-medium mb-1">ระยะเวลาสัญญา</p>
+                                        <p className="text-xs text-slate-700 font-medium bg-slate-50 inline-block px-2.5 py-1 rounded-md border border-slate-200/80 tabular-nums">
                                             {formatDateTH(item.start_date)} - {formatDateTH(item.end_date)}
                                         </p>
                                     </div>
                                 </div>
 
                                 {isEditable && (
-                                    <div className="flex flex-col gap-2 md:pl-6 md:border-l border-slate-100 pt-3 md:pt-0 border-t md:border-t-0 mt-3 md:mt-0">
+                                    <div className="flex flex-col gap-2 md:pl-5 md:border-l border-slate-100 pt-3 md:pt-0 border-t md:border-t-0 mt-1 md:mt-0">
                                         {item.allocation_note && (
-                                            <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800 leading-relaxed">
+                                            <div className="rounded-lg bg-amber-50 border border-amber-200/70 px-3 py-1.5 text-xs font-medium text-amber-800 leading-relaxed">
                                                 {item.allocation_note}
                                             </div>
                                         )}
-                                        <div className="flex items-center gap-2">
-                                            <button onClick={() => handleEdit(item)} className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-[#4F81FF] transition-colors" title="แก้ไข">
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                        <div className="flex items-center gap-1.5">
+                                            <button onClick={() => handleEdit(item)} className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-[#0A2647] transition-colors cursor-pointer" title="แก้ไข" aria-label={`แก้ไขคิว ${item.name}`}>
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
                                             </button>
-                                                {canDelete && (
-                                                    <button onClick={() => deleteItem(item.id)} className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-colors" title="ลบ">
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                    </button>
-                                                )}
-                                            
-                                            <button onClick={() => router.push(`/allocate/${item.id}`)} className="bg-emerald-50 hover:bg-emerald-500 text-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-500 px-4 py-2 rounded-xl text-sm font-bold ml-2 transition-all flex items-center gap-2">
-                                                จัดสรรห้อง <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                            {canDelete && (
+                                                <button onClick={() => deleteItem(item.id)} className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer" title="ลบ" aria-label={`ลบคิว ${item.name}`}>
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                                                </button>
+                                            )}
+
+                                            <button onClick={() => router.push(`/allocate/${item.id}`)} className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 hover:border-emerald-600 px-3.5 py-2 rounded-lg text-xs font-medium ml-1 transition-colors flex items-center gap-1.5 cursor-pointer">
+                                                จัดสรรห้อง
+                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                                             </button>
                                         </div>
                                     </div>
@@ -647,12 +654,12 @@ export default function BookingsPage() {
                             </div>
                         ))}
                         {filteredItems.length === 0 && (
-                            <div className="text-center py-20 text-slate-400 bg-white rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center">
-                                <div className="w-20 h-20 mb-4 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center">
-                                    <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                            <div className="text-center py-16 text-slate-400 bg-white rounded-2xl border border-slate-200 border-dashed flex flex-col items-center p-6">
+                                <div className="w-11 h-11 mb-3 bg-slate-100 border border-slate-200/70 text-slate-400 rounded-xl flex items-center justify-center">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z" /></svg>
                                 </div>
-                                <p className="font-bold text-lg text-slate-600">ยังไม่มีรายการจอง</p>
-                                <p className="text-sm mt-1 font-medium">กดปุ่ม "เพิ่มรายการจอง" ด้านบนเพื่อเริ่มใช้งาน</p>
+                                <p className="font-medium text-sm text-slate-700">ยังไม่มีรายการจอง</p>
+                                <p className="text-xs mt-1 text-slate-400">กดปุ่ม &ldquo;เพิ่มรายการจอง&rdquo; ด้านบนเพื่อเริ่มใช้งาน</p>
                             </div>
                         )}
                     </div>
@@ -661,27 +668,31 @@ export default function BookingsPage() {
 
             {/* Modal Form */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-                    <div className="bg-white rounded-[2rem] w-full max-w-2xl overflow-hidden shadow-2xl transform transition-all">
-                        <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center">
-                            <h2 className="text-xl font-bold text-[#0A2647]">
+                <div className="fixed inset-0 bg-slate-950/40 flex items-center justify-center p-4 z-50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-lg border border-slate-200">
+                        <div className="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center bg-slate-50/70">
+                            <h2 className="text-base font-semibold text-[#0A2647]">
                                 {editingId ? 'แก้ไขข้อมูลการจอง' : 'สร้างรายการจองใหม่'}
                             </h2>
-                            <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 bg-slate-50 hover:bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            <button
+                                onClick={closeModal}
+                                aria-label="ปิดหน้าต่าง"
+                                className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="p-8 space-y-5 max-h-[80vh] overflow-y-auto">
-                            <div className="grid grid-cols-2 gap-5">
+                        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ชื่อ-นามสกุล <span className="text-red-500">*</span></label>
-                                    <input type="text" required className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all font-medium" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="ระบุชื่อลูกค้า..." />
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ชื่อ-นามสกุล <span className="text-red-500">*</span></label>
+                                    <input type="text" required className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors font-medium" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="ระบุชื่อลูกค้า" />
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ประเภทห้อง</label>
-                                    <select className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all cursor-pointer font-medium" value={formData.room_type} onChange={handleRoomTypeChange}>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ประเภทห้อง</label>
+                                    <select className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors cursor-pointer font-medium" value={formData.room_type} onChange={handleRoomTypeChange}>
                                         <option value="One Bedroom">One Bedroom</option>
                                         <option value="One Bedroom Exclusive">One Bedroom Exclusive</option>
                                         <option value="Triple Bedroom">Triple Bedroom</option>
@@ -690,10 +701,10 @@ export default function BookingsPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ประเภทครัว</label>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ประเภทครัว</label>
                                     <select
                                         disabled={isKitchenDisabled}
-                                        className={`w-full border border-slate-200 rounded-xl p-3.5 text-sm outline-none transition-all font-medium ${isKitchenDisabled ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white cursor-pointer'}`}
+                                        className={`w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm outline-none transition-colors font-medium ${isKitchenDisabled ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 cursor-pointer'}`}
                                         value={formData.kitchen_type}
                                         onChange={(e) => setFormData({ ...formData, kitchen_type: e.target.value })}
                                     >
@@ -704,8 +715,8 @@ export default function BookingsPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ขนาดเตียง</label>
-                                    <select className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all cursor-pointer font-medium" value={formData.bed_size} onChange={(e) => setFormData({ ...formData, bed_size: e.target.value })}>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ขนาดเตียง</label>
+                                    <select className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors cursor-pointer font-medium" value={formData.bed_size} onChange={(e) => setFormData({ ...formData, bed_size: e.target.value })}>
                                         <option value="3.5 ฟุต">3.5 ฟุต</option>
                                         <option value="7 ฟุต">7 ฟุต</option>
                                         <option value="ไม่ระบุ">ไม่ระบุ</option>
@@ -713,13 +724,13 @@ export default function BookingsPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ทิศที่ต้องการ</label>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ทิศที่ต้องการ</label>
                                     {formData.room_type === 'One Bedroom' ? (
-                                        <select disabled className="w-full bg-slate-100 text-slate-400 border border-slate-200 rounded-xl p-3.5 text-sm outline-none transition-all cursor-not-allowed font-medium" value="ทิศตะวันออก">
+                                        <select disabled className="w-full bg-slate-100 text-slate-400 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm outline-none cursor-not-allowed font-medium" value="ทิศตะวันออก">
                                             <option value="ทิศตะวันออก">ทิศตะวันออก</option>
                                         </select>
                                     ) : (
-                                        <select className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all cursor-pointer font-medium" value={formData.view_preference} onChange={(e) => setFormData({ ...formData, view_preference: e.target.value })}>
+                                        <select className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors cursor-pointer font-medium" value={formData.view_preference} onChange={(e) => setFormData({ ...formData, view_preference: e.target.value })}>
                                             <option value="ทิศตะวันออก">ทิศตะวันออก</option>
                                             <option value="ทิศตะวันตก">ทิศตะวันตก</option>
                                             <option value="ไม่ระบุ">ไม่ระบุ</option>
@@ -729,33 +740,33 @@ export default function BookingsPage() {
 
                                 <div className="col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4">
                                     <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
-                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                            ชั้นที่ต้องการ (2-7) <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">สามารถเลือกได้มากกว่า 1 ชั้น</span>
+                                        <label className="block text-xs font-medium text-slate-700">
+                                            ชั้นที่ต้องการ (2-7) <span className="text-xs font-normal text-slate-400 ml-1">เลือกได้มากกว่า 1 ชั้น</span>
                                         </label>
 
-                                        <label className="flex items-center gap-1.5 cursor-pointer group bg-white border border-slate-200 px-2.5 py-1 rounded-md hover:bg-slate-50 transition-all">
+                                        <label className="flex items-center gap-1.5 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-md hover:bg-slate-50 transition-colors">
                                             <input
                                                 type="checkbox"
-                                                className="w-3.5 h-3.5 text-[#4F81FF] rounded border-slate-300 focus:ring-[#4F81FF] cursor-pointer"
+                                                className="w-3.5 h-3.5 accent-[#0A2647] rounded border-slate-300 cursor-pointer"
                                                 checked={isAllSelected}
                                                 onChange={handleSelectAllFloors}
                                             />
-                                            <span className={`text-[11px] font-bold ${isAllSelected ? 'text-[#4F81FF]' : 'text-slate-600'}`}>
+                                            <span className={`text-xs font-medium ${isAllSelected ? 'text-[#0A2647]' : 'text-slate-600'}`}>
                                                 เลือกทั้งหมด
                                             </span>
                                         </label>
                                     </div>
 
-                                    <div className="flex flex-wrap gap-3">
+                                    <div className="flex flex-wrap gap-2.5">
                                         {allFloors.map((floor) => (
-                                            <label key={floor} className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border ${formData.preferred_floors.includes(floor) ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200 hover:bg-slate-100'}`}>
+                                            <label key={floor} className={`flex items-center gap-2 px-3.5 py-2 rounded-lg cursor-pointer transition-colors border ${formData.preferred_floors.includes(floor) ? 'bg-white border-[#0A2647] ring-1 ring-[#0A2647]' : 'bg-white border-slate-200 hover:bg-slate-100/70'}`}>
                                                 <input
                                                     type="checkbox"
-                                                    className="w-4 h-4 text-[#4F81FF] rounded border-slate-300 focus:ring-[#4F81FF] cursor-pointer"
+                                                    className="w-4 h-4 accent-[#0A2647] rounded border-slate-300 cursor-pointer"
                                                     checked={formData.preferred_floors.includes(floor)}
                                                     onChange={() => handleFloorToggle(floor)}
                                                 />
-                                                <span className={`text-sm font-bold ${formData.preferred_floors.includes(floor) ? 'text-[#4F81FF]' : 'text-slate-600'}`}>
+                                                <span className={`text-sm font-medium tabular-nums ${formData.preferred_floors.includes(floor) ? 'text-[#0A2647]' : 'text-slate-600'}`}>
                                                     ชั้น {floor}
                                                 </span>
                                             </label>
@@ -764,23 +775,23 @@ export default function BookingsPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">เริ่มสัญญา (เริ่มวันที่ 1 เสมอ)</label>
-                                    <input type="date" required className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all font-medium cursor-pointer" value={formData.start_date} onChange={handleStartDateChange} />
-                                    <p className="mt-2 text-xs text-slate-500 font-medium">{formData.start_date ? formatDateTH(formData.start_date) : 'วันที่ไทยจะแสดงเมื่อเลือกวันเริ่มต้น'}</p>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">เริ่มสัญญา (เริ่มวันที่ 1 เสมอ)</label>
+                                    <input type="date" required className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors font-medium cursor-pointer" value={formData.start_date} onChange={handleStartDateChange} />
+                                    <p className="mt-1.5 text-xs text-slate-500 tabular-nums">{formData.start_date ? formatDateTH(formData.start_date) : 'วันที่ไทยจะแสดงเมื่อเลือกวันเริ่มต้น'}</p>
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">สิ้นสุดสัญญา (อัตโนมัติ 1 ปี)</label>
-                                    <input type="date" required className="w-full bg-slate-100 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-500 outline-none cursor-not-allowed font-medium" value={formData.end_date} readOnly />
-                                    <p className="mt-2 text-xs text-slate-500 font-medium">{formData.end_date ? formatDateTH(formData.end_date) : 'วันที่ไทยจะแสดงเมื่อวันเริ่มต้นถูกเลือกแล้ว'}</p>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">สิ้นสุดสัญญา (อัตโนมัติ 1 ปี)</label>
+                                    <input type="date" required className="w-full bg-slate-100 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-500 outline-none cursor-not-allowed font-medium" value={formData.end_date} readOnly />
+                                    <p className="mt-1.5 text-xs text-slate-500 tabular-nums">{formData.end_date ? formatDateTH(formData.end_date) : 'วันที่ไทยจะแสดงเมื่อวันเริ่มต้นถูกเลือกแล้ว'}</p>
                                 </div>
 
                                 <div className="col-span-2">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ค่าเช่าต่อเดือน (บาท)</label>
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ค่าเช่าต่อเดือน (บาท)</label>
                                     <input
                                         type="text"
                                         inputMode="numeric"
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all font-bold"
+                                        className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors font-semibold tabular-nums"
                                         value={
                                             formData.monthly_rent
                                                 ? Number(formData.monthly_rent).toLocaleString("en-US")
@@ -794,19 +805,19 @@ export default function BookingsPage() {
                                                 monthly_rent: value,
                                             });
                                         }}
-                                        placeholder="เช่น 17,000, 18,000..."
+                                        placeholder="เช่น 17,000"
                                     />
                                 </div>
 
                                 <div className="col-span-2">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ความต้องการพิเศษอื่นๆ</label>
-                                    <textarea rows={2} className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#4F81FF]/50 focus:border-[#4F81FF] focus:bg-white outline-none transition-all resize-none font-medium" value={formData.special_request} onChange={(e) => setFormData({ ...formData, special_request: e.target.value })} placeholder="เช่น ใกล้บันไดหนีไฟ, ห้องมุม..." />
+                                    <label className="block text-xs font-medium text-slate-600 mb-1.5">ความต้องการพิเศษอื่นๆ</label>
+                                    <textarea rows={2} className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0A2647]/25 focus:border-[#0A2647]/40 outline-none transition-colors resize-none" value={formData.special_request} onChange={(e) => setFormData({ ...formData, special_request: e.target.value })} placeholder="เช่น ใกล้บันไดหนีไฟ, ห้องมุม" />
                                 </div>
                             </div>
 
-                            <div className="flex gap-4 pt-4 mt-2 border-t border-slate-100">
-                                <button type="button" onClick={closeModal} className="flex-1 px-6 py-3.5 text-sm font-bold text-slate-600 bg-white border-2 border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-slate-300 transition-all">ยกเลิก</button>
-                                <button type="submit" className="flex-1 bg-[#4F81FF] hover:bg-[#3D6CE5] text-white px-6 py-3 rounded-2xl font-medium shadow-lg shadow-blue-500/25 flex items-center gap-2 justify-center transition-all active:scale-95">
+                            <div className="flex gap-3 pt-4 border-t border-slate-100">
+                                <button type="button" onClick={closeModal} className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">ยกเลิก</button>
+                                <button type="submit" className="flex-1 bg-[#0A2647] hover:bg-[#133863] text-white px-4 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 justify-center transition-colors cursor-pointer">
                                     {editingId ? 'บันทึกการเปลี่ยนแปลง' : 'ยืนยันการเพิ่มคิว'}
                                 </button>
                             </div>

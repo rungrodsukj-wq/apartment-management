@@ -70,7 +70,7 @@ const menuSections: MenuSection[] = [
         )
       },
       { 
-        name: "จองระบุห้อง", 
+        name: "สัญญา และจองระบุห้อง", 
         href: "/bookings", 
         key: "bookings",
         icon: (

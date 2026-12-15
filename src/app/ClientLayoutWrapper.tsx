@@ -26,7 +26,7 @@ export function getHeaderInfo(pathname: string) {
   if (pathname === "/rooms") return { breadcrumb: "Salaya One Premium Service Apartment / ห้องพักทั้งหมด", title: "ห้องพักทั้งหมด" };
   if (pathname === "/available-rooms") return { breadcrumb: "Salaya One Premium Service Apartment / ห้องว่างพร้อมจอง", title: "ห้องว่างพร้อมจอง" };
   if (pathname.startsWith("/waitlists")) return { breadcrumb: "Salaya One Premium Service Apartment / จองไม่ระบุห้อง", title: "จองไม่ระบุห้อง" };
-  if (pathname.startsWith("/bookings")) return { breadcrumb: "Salaya One Premium Service Apartment / จองระบุห้อง", title: "จองระบุห้อง" };
+  if (pathname.startsWith("/bookings")) return { breadcrumb: "Salaya One Premium Service Apartment / สัญญา และจองระบุห้อง", title: "สัญญา และจองระบุห้อง" };
   if (pathname.startsWith("/renewal-check")) return { breadcrumb: "Salaya One Premium Service Apartment / สอบถามต่อสัญญา", title: "สอบถามต่อสัญญา" };
   if (pathname.startsWith("/users")) return { breadcrumb: "Salaya One Premium Service Apartment / จัดการสิทธิ์และผู้ใช้งาน", title: "จัดการสิทธิ์และผู้ใช้งาน" };
   if (pathname.startsWith("/activity")) return { breadcrumb: "Salaya One Premium Service Apartment / กิจกรรมระบบ", title: "กิจกรรมระบบ" };

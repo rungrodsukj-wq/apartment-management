@@ -95,6 +95,7 @@ export default function BookingsPage() {
         room_type: '',
         kitchen: '',
         view: '',
+        status: '',
         search: '',
     });
 
@@ -229,9 +230,20 @@ export default function BookingsPage() {
         return contract.main_room_id || '';
     };
 
+    const getDisplayStatus = (contract: any) => {
+        if (contract.status === 'cancelled') return 'cancelled';
+        const isBeforeCheckIn = contract.actual_check_in_date && new Date(contract.actual_check_in_date) > new Date();
+        return isBeforeCheckIn ? 'upcoming' : contract.status;
+    };
+
     const filteredContracts = useMemo(() => {
         return contracts.filter((contract) => {
             if (!showCompleted && contract.status === 'completed') return false;
+
+            const displayStatus = getDisplayStatus(contract);
+            if (listFilters.status === 'active' && displayStatus !== 'active') return false;
+            if (listFilters.status === 'upcoming' && displayStatus !== 'upcoming') return false;
+            if (listFilters.status === 'active_upcoming' && displayStatus !== 'active' && displayStatus !== 'upcoming') return false;
 
             // If the "ต้องดำเนินการ" filter is active, only include contracts without a main room
             if (showNeedsActionFilter) {
@@ -1488,7 +1500,7 @@ export default function BookingsPage() {
                             </button>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <div>
                             <label className={labelCls}>ตึก</label>
                             <select
@@ -1542,6 +1554,19 @@ export default function BookingsPage() {
                             </select>
                         </div>
                         <div>
+                            <label className={labelCls}>สถานะสัญญา</label>
+                            <select
+                                className={inputCls}
+                                value={listFilters.status}
+                                onChange={(e) => setListFilters({ ...listFilters, status: e.target.value })}
+                            >
+                                <option value="">ทุกสถานะ</option>
+                                <option value="active">เฉพาะ Active</option>
+                                <option value="active_upcoming">Active และ Upcoming</option>
+                                <option value="upcoming">เฉพาะ Upcoming</option>
+                            </select>
+                        </div>
+                        <div>
                             <label className={labelCls}>ค้นหา</label>
                             <input
                                 type="text"
@@ -1575,8 +1600,7 @@ export default function BookingsPage() {
                                 const ee = getDate(e);
                                 return ss && ee && ss <= today && today <= ee;
                             };
-                            const isBeforeCheckIn = contract.actual_check_in_date && getDate(contract.actual_check_in_date)! > today;
-                            const displayStatus = contract.status === 'cancelled' ? 'cancelled' : (isBeforeCheckIn ? 'upcoming' : contract.status);
+                            const displayStatus = getDisplayStatus(contract);
                             const currentRoomId = (() => {
                                 if (contract.temp_room_id && inRange(contract.temp_start_date, contract.temp_end_date)) return contract.temp_room_id;
                                 if (contract.move_to_room_id && inRange(contract.move_start_date, contract.move_end_date)) return contract.move_to_room_id;

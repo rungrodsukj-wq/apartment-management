@@ -1108,9 +1108,19 @@ export default function BookingsPage() {
             return;
         }
 
-        const lockedMainRooms = computeLockedRooms(contracts, intentions, effectiveMainStart, effectiveMainEnd, null);
+        const isRenewal = Boolean(createForm.parent_contract_id);
+        const lockedMainRooms = isRenewal
+            ? new Set<string>()
+            : computeLockedRooms(contracts, intentions, effectiveMainStart, effectiveMainEnd, null);
         if (
-            !isRoomAvailable(contracts, intentions, createForm.main_room_id, effectiveMainStart, effectiveMainEnd) ||
+            !isRoomAvailable(
+                contracts,
+                intentions,
+                createForm.main_room_id,
+                effectiveMainStart,
+                effectiveMainEnd,
+                createForm.parent_contract_id || undefined
+            ) ||
             lockedMainRooms.has(createForm.main_room_id)
         ) {
             alert('❌ ห้องหลักที่เลือกไม่ว่างในช่วงเวลาที่ระบุ');

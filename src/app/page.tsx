@@ -823,7 +823,7 @@ export default function DashboardPage() {
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0A2647]"></span> อัตราการเข้าพัก
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span> อัตราการจอง
+                <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]"></span> อัตราการจอง
               </div>
             </div>
 
@@ -860,7 +860,7 @@ export default function DashboardPage() {
                       return (
                         <>
                           <polyline points={occupancyPoints} fill="none" stroke="#0A2647" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                          <polyline points={bookingPoints} fill="none" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                          <polyline points={bookingPoints} fill="none" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                           {occupancyData.map((data, idx) => {
                             const x = padding + idx * step;
                             const occupancyY = 220 - (data.occupancyRate / 100) * lineHeight;
@@ -868,7 +868,7 @@ export default function DashboardPage() {
                             return (
                               <g key={idx}>
                                 <circle cx={x} cy={occupancyY} r="4.5" fill="#0A2647" stroke="#FFFFFF" strokeWidth="2" />
-                                <circle cx={x} cy={bookingY} r="4.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="2" />
+                                <circle cx={x} cy={bookingY} r="4.5" fill="#EC4899" stroke="#FFFFFF" strokeWidth="2" />
                                 <text x={x} y={242} fill="#334155" fontSize="11" textAnchor="middle">{data.monthLabel}</text>
                               </g>
                             );
